@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b090c">
+<title>WESTBRIDGE</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b090c;color:#eee8e9;font-family:Georgia,serif;min-height:100vh}
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px 25px;text-align:center;background:radial-gradient(ellipse at center,#241117 0%,#0b090c 70%)}
+.top,.eyebrow{font:10px Arial,sans-serif;letter-spacing:4px;line-height:2;color:#a58b90}
+.top{margin-bottom:45px}.eyebrow{letter-spacing:3px;margin-bottom:25px}
+h1{font-size:clamp(40px,11vw,70px);font-weight:normal;letter-spacing:5px;line-height:1.3}
+h1 span{display:block;color:#914653}
+.line{width:50px;height:1px;background:#914653;margin:35px auto}
+.subtitle{color:#c0b4b7;font-size:16px;line-height:1.9;font-style:italic}
+button{display:block;width:100%;max-width:320px;margin:25px auto 0;padding:17px;background:#421923;border:1px solid #75404a;color:white;font:11px Arial,sans-serif;letter-spacing:3px;cursor:pointer}
+button:active{background:#63303d}
+.description{margin-top:45px;font:10px Arial,sans-serif;letter-spacing:2px;color:#8b777d;line-height:2}
+footer{margin-top:65px;color:#756168;font:9px Arial,sans-serif;letter-spacing:2px;line-height:2}
+#about{display:none;max-width:500px;width:100%;line-height:1.9}
+#about h2{font-size:30px;font-weight:normal;margin:25px 0}
+#about p{color:#c0b4b7;margin:20px 0}
+.back{background:transparent}
+#game{display:none;width:100%;max-width:650px;text-align:left;padding-bottom:35px}
+.game-heading{text-align:center;margin-bottom:35px}
+.game-heading h2{font-size:25px;font-weight:normal;letter-spacing:4px}
+.game-heading p{margin-top:10px;font:10px Arial,sans-serif;letter-spacing:4px;color:#914653}
+.story{color:#ddd3d5;font-size:16px;line-height:1.8;white-space:pre-line}
+.story p{margin:0 0 13px}
+.story .dialogue{color:#f0e7e9}
+.story .muted{color:#a58b90;font-style:italic}
+.decision-title{margin:30px 0 18px;padding-top:22px;border-top:1px solid #49232d;color:#b66b79;font:11px Arial,sans-serif;letter-spacing:3px;line-height:1.8}
+.choice{max-width:none;margin:12px 0;padding:17px 18px;text-align:left;background:#1b1015;border:1px solid #512631;color:#e8dcdf;font:14px Georgia,serif;letter-spacing:.3px;line-height:1.6}
+.choice:active{background:#421923}
+.choice small{display:block;margin-top:6px;color:#a58b90;font-size:12px;line-height:1.5;letter-spacing:0}
+.continue{margin-top:35px}
+.phone{margin:25px 0;padding:22px;background:#151014;border:1px solid #57303a;text-align:left}
+.phone-label{color:#a58b90;font:10px Arial,sans-serif;letter-spacing:2px;margin-bottom:15px}
+.phone-message{color:#eee8e9;font-size:15px;line-height:1.7}
+.phone-time{color:#8b777d;font:10px Arial,sans-serif;text-align:right;margin-top:15px}
+.end-note{margin-top:35px;padding-top:25px;border-top:1px solid #49232d;color:#b66b79;text-align:center;font:10px Arial,sans-serif;letter-spacing:3px;line-height:2}
+.game-tools{display:flex;justify-content:center;margin:-15px 0 30px}
+.tool-button{width:auto;max-width:none;margin:0;padding:10px 16px;font-size:9px;letter-spacing:2px;background:#211219}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:rgba(5,3,5,.97);padding:25px 18px;overflow-y:auto}
+.modal-content{max-width:550px;margin:20px auto;text-align:left}
+.modal-content h2{color:#eee8e9;text-align:center;font-size:25px;font-weight:normal;letter-spacing:4px;margin:15px 0 30px}
+.character{padding:16px 0;border-bottom:1px solid #49232d}
+.character h3{color:#b66b79;font-size:17px;font-weight:normal;margin-bottom:7px}
+.character p{color:#c0b4b7;font-size:14px;line-height:1.6}
+.qte-timer{margin:25px 0 12px;color:#b66b79;font:12px Arial,sans-serif;letter-spacing:3px;text-align:center}
+.qte-bar{height:4px;background:#39232a;margin-bottom:25px;overflow:hidden}
+.qte-progress{height:100%;width:100%;background:#914653;transition:width .1s linear}
+#butterflyTransition{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(8,5,8,.91)}
+#butterflyTransition.active{display:flex}
+.butterfly{color:#c58b99;font-size:48px;opacity:0;filter:drop-shadow(0 0 12px rgba(182,107,121,.6));animation:butterflyFlight 1.05s ease-in-out forwards}
+@keyframes butterflyFlight{
+0%{opacity:0;transform:translateY(18px) scale(.45) rotate(-15deg)}
+25%{opacity:1;transform:translateY(-5px) scale(1.1) rotate(8deg)}
+65%{opacity:1;transform:translateY(-18px) scale(1) rotate(-8deg)}
+100%{opacity:0;transform:translateY(-45px) scale(.7) rotate(12deg)}
+}
+#butterflyEffect{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;background:rgba(5,3,7,.97)}
+#butterflyEffect.active{display:flex}
+#butterflyEffect .butterflies{font-size:58px;letter-spacing:18px;color:#c58b99;filter:drop-shadow(0 0 14px rgba(197,139,153,.7));animation:butterflyReveal 2.8s ease-in-out}
+#butterflyEffect p{margin-top:35px;color:#d9b9c1;font:11px Arial,sans-serif;letter-spacing:4px;line-height:2;opacity:0;animation:phraseReveal 2.8s ease forwards}
+@keyframes butterflyReveal{
+0%{opacity:0;transform:translateY(25px) scale(.5)}
+35%{opacity:1;transform:translateY(-5px) scale(1.1)}
+75%{opacity:1;transform:translateY(-12px) scale(1)}
+100%{opacity:0;transform:translateY(-35px) scale(.8)}
+}
+@keyframes phraseReveal{
+0%,25%{opacity:0;transform:translateY(10px)}
+50%,85%{opacity:1;transform:translateY(0)}
+100%{opacity:0}
+}
+@media(max-width:500px){
+.page{justify-content:flex-start;padding:30px 22px}
+.top{margin-bottom:40px}
+#game{padding-bottom:25px}
+.story{font-size:15px}
+.modal{padding:15px}
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+<div class="top" id="top">UNA HISTORIA INTERACTIVA</div>
+
+<section id="home">
+<p class="eyebrow">ALGUNOS SECRETOS NUNCA MUEREN</p>
+<h1>WEST<span>BRIDGE</span></h1>
+<div class="line"></div>
+<p class="subtitle">Una noche puede cambiarlo todo.<br>Una decisión puede cambiarlo para siempre.</p>
+<button onclick="showAbout()">ENTRAR</button>
+<p class="description">MISTERIO · INVESTIGACIÓN · SUPERVIVENCIA</p>
+</section>
+
+<section id="about">
+<p class="eyebrow">BIENVENIDO A WESTBRIDGE</p>
+<h2>Todo tiene un comienzo.</h2>
+<p>Seis estudiantes. Una casa. Una noche que nadie podrá olvidar.</p>
+<p>Lo que parece un simple encuentro pronto se convierte en un misterio del que nadie podrá escapar.</p>
+<button id="startButton" onclick="startNewGame()">COMENZAR PRÓLOGO</button>
+<button id="continueButton" onclick="continueGame()" style="display:none">CONTINUAR</button>
+<button id="newGameButton" onclick="confirmNewGame()" style="display:none">NUEVA PARTIDA</button>
+<button class="back" onclick="goBack()">VOLVER</button>
+</section>
+
+<section id="game">
+<div class="game-heading"><h2>WESTBRIDGE</h2><p id="sceneLabel">PRÓLOGO</p></div>
+<div class="game-tools"><button class="tool-button" onclick="openCharacters()">PERSONAJES</button></div>
+<div class="story" id="story"></div>
+<div id="choices"></div>
+<button id="nextButton" class="continue" style="display:none" onclick="nextStep()">CONTINUAR</button>
+<button class="back" onclick="returnToMenu()">VOLVER AL MENÚ</button>
+</section>
+
+<div id="charactersModal" class="modal">
+<div class="modal-content">
+<p class="eyebrow">ARCHIVO DE PERSONAJES</p><h2>PERSONAJES</h2>
+<div class="character"><h3>Rossi</h3><p>Es rubia y tiene los ojos celestes. Mide 1,68 m. Es bastante picmi, caprichosa y mimada; también es muy inteligente y sabe manipular las situaciones y a las personas para conseguir lo que quiere.</p></div>
+<div class="character"><h3>Nicholas</h3><p>Mide 1,84 m, tiene los ojos marrones y un físico alto y atlético. Es basquetbolista y tiene cierta popularidad, aunque no es de los más populares del instituto. Suele vestir un chándal azul o jeans deportivos y siempre lleva zapatillas deportivas con un detalle en forma de T en tono tostado.</p></div>
+<div class="character"><h3>Sophia</h3><p>Una de las protagonistas. Lo que experimente durante esa noche será importante para la investigación.</p></div>
+<div class="character"><h3>Matthew</h3><p>Mide 1,79 m. Tiene el pelo negro, es muy pálido y muy delgado. Es introvertido y suele mantenerse apartado de los demás.</p></div>
+<div class="character"><h3>Kally</h3><p>Mide 1,69 m, es de piel blanca y tiene los ojos verdes. Durante el prólogo lleva el pelo corto teñido de rojo y amarillo; después del prólogo, su pelo queda teñido únicamente de rojo. En el prólogo suele llevar el uniforme del instituto: camisa blanca y pantalón grisáceo. Va a otro curso que los demás chicos y por eso sale más tarde.</p></div>
+<div class="character"><h3>Jhonny</h3><p>Mide 1,78 m. Tiene el pelo marrón y con rulos, ojos marrones y piel algo morena. Su cara transmite una expresión de buenazo. Durante todo el prólogo lleva puesto el disfraz de médico de la peste.</p></div>
+<div class="character"><h3>Benjamin</h3><p>Es el hermano menor de Nicholas y tiene diez años. Mide aproximadamente 1,35 m. Es chiquito, de piel blanca, pelo marrón y ojos marrones. Es tímido y tiene una personalidad muy tierna.</p></div>
+<div class="character"><h3>Madre de Matthew</h3><p>Mide 1,79 m y tiene un aspecto prácticamente idéntico al de Matthew, con los mismos rasgos y la misma altura; la diferencia es que es mujer.</p></div>
+<div class="character"><h3>Carl</h3><p>Mide 1,74 m. Es rubio, de piel blanca y ojos celestes, y usa anteojos. Le interesa mucho la tecnología y suele andar con varias capas de abrigo encima.</p></div>
+<div class="character"><h3>Thomas</h3><p>Mide 1,72 m. Es morocho, tiene el pelo marrón y los ojos marrones. Al principio de la historia es muy relajado y suele vestirse con ropa casual; casi nunca respeta el código de vestimenta escolar.</p></div>
+<div class="character"><h3>Vargas</h3><p>El investigador a cargo de los interrogatorios.</p></div>
+<button onclick="closeCharacters()">CERRAR</button>
+</div>
+</div>
+
+<div id="butterflyTransition"><div class="butterfly">🦋</div></div>
+<div id="butterflyEffect">
+<div class="butterflies">🦋　🦋　🦋</div>
+<p>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.</p>
+</div>
+<footer id="footer">WESTBRIDGE · UNA HISTORIA DE DECISIONES</footer>
+</main>
+
+<script>
+const SAVE_KEY="westbridge_prologo_save";
+
+function initialGame(){
+return{
+phase:"outfit",
+ropa_rossi:null,
+relacion_rossi_nicholas:5,
+rossi_insistio:false,
+rossi_acompana:false,
+rossi_rechazo:false,
+decision3:null,
+sophia_escape:null,
+sophia_saw_photos:false,
+sophia_heard_voice:false,
+sophia_dialogue1:null,
+sophia_dialogue2:null,
+sophia_broke_window:false,
+sophia_window_opened:false,
+sophia_window_method:null,
+johnny_decision:null,
+johnny_friends_fled:false,
+jhonny_entrada_decision:null,
+relacion_jhonny:0,
+butterfly_scene5_seen:false,
+butterfly_effect_seen:false,
+butterfly_glass_seen:false,
+butterfly_hit_seen:false,
+carl_conto_camaras_thomas:null,
+carl_policia_camaras:null,
+sospecha_vargas:0,
+rossi_grito:false,
+rossi_respuesta_nicholas:null,
+rossi_insistio_puerta:false,
+rossi_ayudo_puerta:false,
+rossi_golpe:false,
+rossi_entro_casa:null,
+rossi_se_quedo_afuera:false,
+  rossi_interrogatorio_verdad_forzada:false,
+rossi_interrogatorio_mentira_creida:null,
+benjamin_escapo_ventana_superior:false,
+qte_last_success:false,
+qte_last_result:null,
+/* ESCENA 7 — INTERROGATORIOS */
+sophia_interrogatorio:null,
+rossi_interrogatorio:null,
+carl_interrogatorio:null,
+jhonny_interrogatorio:null,
+kally_culpo_jhonny:null,
+interrogatorios_completados:{sophia:false,rossi:false,carl:false,jhonny:false},
+qte_results:{}
+};
+}
+
+let game=initialGame();
+let qteInterval=null;
+let qteTimeout=null;
+let decisionLocked=false;
+let butterflyTimeout=null;
+let specialButterflyTimeout=null;
+
+/* ESCENAS */
+
+const scenes={
+
+outfit:{
+story:`
+<p>La habitación estaba iluminada únicamente por la luz cálida de una lámpara sobre el escritorio.</p>
+<p>Afuera, la noche comenzaba a instalarse sobre el barrio. Desde la ventana se distinguían algunas casas encendidas, el movimiento ocasional de algún auto y las luces de la calle.</p>
+<p>Rossi estaba frente al espejo de cuerpo entero, observando las prendas que había dejado sobre la cama.</p>
+<p>Tenía que elegir qué ponerse.</p>`,
+decision:"DECISIÓN 1 — ¿QUÉ ROPA SE PONE ROSSI?",
+choices:[
+["A. Jeans oscuros, remera negra y zapatillas. Algo cómodo y sencillo.","ropa","A"],
+["B. Pantalón claro, una blusa y botas. Un conjunto más arreglado.","ropa","B"],
+["C. Pantalón de vestir, camisa y zapatos. Un estilo más formal.","ropa","C"],
+["D. Falda, suéter y botas. Algo que había elegido especialmente para esa noche.","ropa","D"]
+]}, 
+
+call:{
+   story:`
+<p>Rossi terminó de cambiarse y salió de su habitación.</p>
+<p>Nicholas estaba en el living.</p>
+<p>Se encontraba de pie, cerca de la ventana, con el celular pegado a la oreja. Tenía una mano metida en el bolsillo y la otra apoyada sobre el respaldo del sillón.</p>
+<p>Rossi se acercó, pero él no pareció advertirlo.</p>
+<p class="dialogue">—Te estoy diciendo que no puede ser —murmuró Nicholas.</p>
+<p>Del otro lado, alguien hablaba demasiado rápido como para que Rossi pudiera entenderlo.</p>
+<p class="dialogue">—¿Pero estás seguro? ¿Lo viste vos?</p>
+<p>Pausa.</p><p>Nicholas dejó de moverse.</p>
+<p class="dialogue">—¿Y qué hacía una foto de mi hermano en la mochila de Matthew?</p>
+<p>Rossi levantó ligeramente las cejas.</p>
+<p>El nombre de Matthew no era precisamente uno que Nicholas mencionara con tranquilidad.</p>
+<p class="dialogue">—No, pará. ¿Estás seguro de que era mi hermano?</p>
+<p>Otra pausa.</p><p class="dialogue">—¿Y cómo mierda lo reconociste?</p>
+<p>Nicholas se apartó de la ventana y comenzó a caminar por el living.</p>
+<p class="dialogue">—Escuchame. No le digas nada a nadie todavía. Después hablamos.</p>
+<p>Cortó.</p>
+<p>Durante unos segundos se quedó mirando la pantalla del celular. No parecía saber qué hacer con lo que acababa de escuchar. Su expresión había cambiado por completo.</p>
+<p>Rossi se acercó.</p><p class="dialogue">—¿Qué pasó?</p>
+<p>Nicholas levantó la mirada.</p><p class="dialogue">—Nada. Dame un segundo.</p>
+<p class="dialogue">—¿Qué?</p><p class="dialogue">—Un segundo, Rossi. Necesito procesar lo que acabo de escuchar.</p>
+<p>Se quedó mirando el teléfono otra vez.</p>
+<p>Rossi lo observó unos instantes. Después se acercó a él con una actitud bastante distinta: se le tiró encima de manera juguetona, rodeándolo con los brazos y apoyándose sobre él, casi como una nena mimada que busca llamar la atención.</p>
+<p class="dialogue">—Bueno, dale. ¿Qué te pasa? ¿Qué escuchaste? Contame.</p>
+<p>Nicholas apenas consiguió mantener el equilibrio.</p>
+<p class="dialogue">—¡Pará, pará! —dijo, intentando apartarla un poco—. Rossi, en serio.</p>
+<p class="dialogue">—No, no. Ahora me contás.</p>
+<p class="dialogue">—Dame un segundo, te estoy diciendo.</p>
+<p>Rossi no parecía dispuesta a dejarlo tranquilo.</p>`,
+decision:"DECISIÓN 2 — ¿CÓMO REACCIONA ROSSI?",
+choices:[
+["A. Insistir.","insistir",true],
+["B. No insistir.","insistir",false]
+]},
+
+insist:{
+story:`
+<p>Rossi siguió insistiendo, sin darse cuenta de que Nicholas estaba llegando al límite de su paciencia.</p>
+<p class="dialogue">—Dale, Nicholas. ¿Qué pasó? No me podés dejar así.</p>
+<p>Nicholas se apartó de ella.</p>
+<p class="dialogue">—¡Porque no entendés que acabo de enterarme de algo que puede ser muy importante!</p>
+<p>Rossi dejó de insistir.</p>
+<p>Nicholas bajó la mirada. Pareció arrepentirse enseguida de haberle levantado la voz.</p>
+<p class="dialogue">—Perdón. No tendría que haberte hablado así.</p>
+<p>Se pasó una mano por la cara.</p>
+<p class="dialogue">—Es que no sé cómo explicarte lo que está pasando.</p>`},
+
+noInsist:{
+story:`
+<p>Rossi finalmente dejó de insistir y se apartó un poco.</p>
+<p class="dialogue">—Está bien. Cuando quieras contarme, me contás.</p>
+<p>Se sentó en el sillón y esperó.</p>
+<p>Nicholas la miró durante unos segundos.</p>
+<p class="dialogue">—Gracias.</p>
+<p>Se quedó de pie, todavía con el celular en la mano.</p>
+<p class="dialogue">—Quiero contarte, pero ni siquiera entiendo qué está pasando.</p>`},
+
+brother:{
+story:`
+<p>El hermano de Nicholas.</p>
+<p>Nicholas se quedó mirando el suelo.</p>
+<p class="dialogue">—Era una foto.</p>
+<p>Rossi frunció el ceño.</p><p class="dialogue">—¿Una foto de qué?</p>
+<p class="dialogue">—De mi hermano.</p>
+<p>La expresión de Nicholas cambió al pronunciar esas palabras.</p>
+<p>Benjamin tenía diez años. Era su hermano menor y, aunque a veces podía ser bastante inquieto, Nicholas siempre había sido muy protector con él.</p>
+<p class="dialogue">—¿Una foto de tu hermano? —preguntó Rossi.</p>
+<p>Nicholas asintió.</p>
+<p class="dialogue">—Un compañero me llamó recién. Estaba con Matthew y otros chicos. Dice que Matthew estaba sacando unas carpetas de la mochila y se le cayó una foto.</p>
+<p class="dialogue">—¿Y?</p><p class="dialogue">—Era Benjamin.</p>
+<p>Rossi tardó un instante en responder.</p>
+<p class="dialogue">—¿Estás seguro?</p><p class="dialogue">—Eso fue lo que le pregunté. Me dijo que sí. Que lo reconoció enseguida.</p>
+<p>Nicholas se levantó del sillón.</p>
+<p class="dialogue">—No entiendo qué hacía una foto de mi hermano en las cosas de Matthew.</p>
+<p class="dialogue">—¿Pero Matthew conoce a Benjamin?</p><p class="dialogue">—No que yo sepa.</p>
+<p>Se pasó una mano por el pelo.</p>
+<p class="dialogue">—Hace meses que Benjamin viene haciendo cosas raras. A veces dice cosas que no tienen sentido, se comporta distinto… No sé. Mi viejo piensa que son etapas, pero yo sé que algo pasa.</p>
+<p>Rossi lo escuchaba en silencio.</p>
+<p class="dialogue">—¿Y dónde está Benjamin ahora?</p>
+<p>Nicholas tardó demasiado en responder.</p>
+<p class="dialogue">—No sé.</p>
+<p>La respuesta hizo que Rossi se incorporara.</p>
+<p class="dialogue">—¿Cómo que no sabés?</p>
+<p class="dialogue">—Esta mañana dijo que iba a ir a lo de unos amigos. Mi viejo tenía que trabajar, así que lo dejó salir. Pero todavía no confirmó que haya llegado.</p>
+<p class="dialogue">—¿Y lo llamaron?</p><p class="dialogue">—Sí. No contesta.</p>
+<p>Nicholas sacó nuevamente el celular y revisó la pantalla.</p>
+<p>No había mensajes nuevos.</p>
+<p class="dialogue">—Pensé que estaba con ellos. Pero ahora aparece esto de la foto…</p>
+<p>Rossi miró hacia la ventana.</p>
+<p class="dialogue">—¿Y qué vas a hacer?</p><p class="dialogue">—Voy a hablar con Matthew.</p>
+<p class="dialogue">—¿Ahora?</p><p class="dialogue">—Sí, ahora.</p>
+<p class="dialogue">—Nicholas, ni siquiera sabés qué tiene que ver él con todo esto.</p>
+<p class="dialogue">—Tiene una foto de mi hermano en su mochila. Algo sabe.</p>
+<p>Tomó las llaves que estaban sobre una pequeña mesa.</p>
+<p class="dialogue">—No pienso quedarme acá esperando a que alguien me explique qué está pasando.</p>
+<p>Nicholas se dirigió hacia la puerta.</p>
+<p>Rossi permaneció en el living.</p>
+<p>Conocía la relación que ambos tenían y sabía que no hacía falta demasiado para que terminaran discutiendo.</p>
+<p>Pero también entendía que Benjamin era importante para Nicholas.</p>
+<p class="dialogue">—Rossi, ¿venís?</p>`,
+decision:"DECISIÓN 3 — ¿QUÉ HACE ROSSI?",
+choices:[
+["A. Aceptar. «Está bien. Voy con vos».","decision3","A"],
+["B. Dudar. «No sé, Nicholas. No me convence ir ahora».","decision3","B"],
+["C. Negarse. «No. Yo no voy a meterme en tus problemas con Matthew».","decision3","C"]
+]},
+
+accept:{story:`
+<p class="dialogue">—Está bien. Voy con vos.</p>
+<p>Nicholas la miró, algo sorprendido.</p>
+<p class="dialogue">—¿Sí?</p><p class="dialogue">—Sí. Pero no quiero que vayas a buscar pelea.</p>
+<p class="dialogue">—No voy a buscar pelea. Solo quiero respuestas.</p>
+<p>Rossi agarró sus cosas y se dirigió hacia la puerta. Nicholas esperó a que estuviera lista.</p>`},
+
+hesitate:{story:`
+<p class="dialogue">—No sé, Nicholas. No me convence ir ahora.</p>
+<p>Nicholas se dio vuelta para mirarla.</p>
+<p class="dialogue">—¿Qué es lo que no te convence?</p>
+<p class="dialogue">—Que vayas así. Estás enojado y no sabés qué vas a encontrar.</p>
+<p class="dialogue">—Mi hermano está desaparecido, Rossi.</p>
+<p class="dialogue">—Lo sé.</p>
+<p class="dialogue">—Entonces no entiendo qué estamos discutiendo.</p>
+<p>Nicholas esperó unos segundos.</p>
+<p class="dialogue">—Hacé lo que quieras. Yo voy.</p>
+<p>Rossi lo miró y finalmente respondió.</p>
+<p class="dialogue">—Esperá. Voy con vos.</p>
+<p>Nicholas no dijo nada. Salió primero y Rossi lo siguió.</p>`},
+
+refuse:{story:`
+<p class="dialogue">—No. Yo no voy a meterme en tus problemas con Matthew.</p>
+<p>Nicholas se quedó mirándola.</p>
+<p class="dialogue">—¿Mis problemas?</p>
+<p class="dialogue">—Sabés perfectamente a qué me refiero.</p>
+<p class="dialogue">—Estamos hablando de mi hermano.</p>
+<p class="dialogue">—Y yo no tengo nada que ver con eso.</p>
+<p class="dialogue">—Está bien. Entonces quedate.</p>
+<p>Nicholas hizo una pausa.</p>
+<p class="dialogue">—No, en serio. Quedate. No voy a obligarte a venir.</p>
+<p class="dialogue">—Pero después no me vengas con que nunca te cuento nada.</p>
+<p>Rossi se quedó callada.</p>
+<p>Nicholas salió y cerró la puerta.</p>
+<p>Rossi permaneció quieta unos instantes. Después agarró sus cosas y salió detrás de él.</p>
+<p class="dialogue">—¡Nicholas!</p>
+<p>Él se detuvo y se dio vuelta.</p>
+<p class="dialogue">—¿Qué?</p><p class="dialogue">—Voy con vos.</p>
+<p>Nicholas la miró unos segundos.</p><p class="dialogue">—Hacé lo que quieras.</p>`},
+
+message:{story:`<p>Rossi todavía estaba en su casa. Se levantó, agarró su celular y se preparó para salir.</p><p>Abrió la conversación con Kally.</p>`,phone:true},
+
+exit:{story:`<p>Rossi guardó el celular.</p><p>Nicholas ya estaba listo para salir.</p><p>Los dos abandonaron la casa.</p><div class="end-note">FIN DE LA ESCENA 1<br><br>LA HISTORIA CONTINÚA DESDE OTRA PERSPECTIVA</div>`,continueLabel:"CONTINUAR A ESCENA 2"},
+
+/* ESCENA 2 — SOPHIA */
+
+sophiaStart:{story:`
+<p><span class="muted">20:31 · Casa de Sophia</span></p>
+<p>Sophia estaba en su casa cuando su celular vibró sobre una mesa.</p>
+<p>Al mirar la pantalla, vio que el mensaje era de Matthew.</p>
+<div class="phone"><div class="phone-label">MATTHEW</div><div class="phone-message">¿Podés venir a casa? Necesito hablar con vos. Es importante. Por favor, vení sola.</div><div class="phone-time">20:31 · Recibido</div></div>
+<p>Sophia leyó el mensaje una segunda vez. No era habitual que Matthew le escribiera de esa manera, y mucho menos para pedirle que fuera a su casa.</p>
+<p>No explicaba qué necesitaba ni por qué tenía tanta urgencia.</p>
+<p>Podría haberle preguntado directamente qué sucedía, pero algo en el mensaje le hizo pensar que Matthew prefería hablar en persona.</p>
+<p>Después de unos instantes, decidió responderle y prepararse para salir.</p>
+<p class="dialogue">—Bueno... ¿qué habrá pasado?</p>`,continueLabel:"IR A LO DE MATTHEW"},
+
+sophiaArrival:{story:`
+<p><span class="muted">20:40 · Casa de Matthew</span></p>
+<p>El camino hasta la casa de Matthew no había sido demasiado largo. Durante el trayecto, Sophia había intentado pensar en qué podía necesitar hablar con ella, pero no encontraba ninguna explicación convincente.</p>
+<p>Al llegar, se detuvo frente a la entrada. La casa estaba iluminada, aunque desde afuera no se escuchaba demasiado movimiento.</p>
+<p>Tocó el timbre.</p><p>Pasaron unos segundos hasta que Matthew abrió la puerta.</p>
+<p class="dialogue">—Viniste.</p><p class="dialogue">—Sí. Me dijiste que era importante. ¿Qué pasó?</p>
+<p>Matthew la observó durante un instante. Parecía estar pensando qué decir.</p>
+<p class="dialogue">—Pasá. No te quedes ahí.</p>
+<p>Sophia entró. Matthew cerró la puerta detrás de ella y la acompañó hasta el living.</p>
+<p>El lugar estaba algo desordenado. Había papeles sobre una mesa y varias carpetas apiladas cerca de un sillón.</p>
+<p class="dialogue">—¿Querés tomar algo? —preguntó Matthew.</p>
+<p class="dialogue">—No, gracias. ¿Está todo bien?</p>
+<p class="dialogue">—Sí. Sí, está todo bien.</p>
+<p>La respuesta fue rápida. Demasiado rápida.</p>
+<p>Matthew señaló uno de los sillones.</p>
+<p class="dialogue">—Sentate, por favor.</p>
+<p>Sophia se sentó frente a él. Matthew hizo lo mismo, aunque no parecía poder quedarse quieto.</p>
+<p>Durante unos segundos ninguno habló.</p>
+<p>Él tenía las manos juntas y miraba hacia abajo. Movía los dedos constantemente, como si estuviera intentando controlar los nervios.</p>
+<p class="dialogue">—Matthew, me estás preocupando. ¿Qué necesitabas hablar conmigo?</p>
+<p>Matthew levantó la mirada.</p><p class="dialogue">—¿Vos conocés a Benjamin?</p>
+<p>Sophia tardó un instante en responder.</p>
+<p class="dialogue">—¿Benjamin? ¿El hermano de Nicholas?</p>
+<p>Matthew asintió.</p><p class="dialogue">—Sí.</p>
+<p class="dialogue">—Lo conozco de vista. ¿Por qué?</p>
+<p>Matthew no contestó inmediatamente.</p><p class="dialogue">—¿Hace cuánto que no lo ves?</p>`,
+decision:"DECISIÓN 1 — ¿QUÉ RESPONDE SOPHIA?",
+choices:[
+["A. «No sé... ¿Pasó algo con él?»","sophiaTalk1","A"],
+["B. «Matthew, ¿por qué me estás preguntando por Benjamin?»","sophiaTalk1","B"],
+["C. «¿No deberías hablar esto con Nicholas?»","sophiaTalk1","C"]
+]},
+
+sophiaReply1A:{story:`<p class="dialogue">—No sé... ¿Pasó algo con él?</p><p>Matthew bajó la mirada y se frotó las manos.</p><p class="dialogue">—No sé cómo explicarlo.</p><p class="dialogue">—Podés intentarlo. Para eso me pediste que viniera.</p><p>Matthew asintió lentamente, aunque parecía seguir buscando las palabras.</p><p class="dialogue">—Hay cosas que no están bien. Y creo que Benjamin está en el medio de todo esto.</p>`},
+
+sophiaReply1B:{story:`<p class="dialogue">—Matthew, ¿por qué me estás preguntando por Benjamin?</p><p>Matthew levantó la cabeza, sorprendido por la pregunta.</p><p class="dialogue">—Porque necesito saber si alguien más lo vio.</p><p class="dialogue">—¿Verlo dónde?</p><p>Matthew abrió la boca, pero no respondió. Miró hacia las carpetas que estaban sobre la mesa.</p><p class="dialogue">—No es tan sencillo.</p><p class="dialogue">—Entonces explicámelo.</p><p>Matthew respiró profundamente.</p>`},
+
+sophiaReply1C:{story:`<p class="dialogue">—¿No deberías hablar esto con Nicholas?</p><p>Matthew negó rápidamente con la cabeza.</p><p class="dialogue">—No. No puedo hablar con Nicholas.</p><p class="dialogue">—¿Por qué no?</p><p>Matthew se quedó mirando sus manos.</p><p class="dialogue">—Porque no entendería. Y porque hay cosas que todavía no puede saber.</p><p>Sophia frunció el ceño.</p><p class="dialogue">—¿Qué cosas?</p><p>Matthew no respondió. Se levantó del sillón.</p>`},
+
+sophiaFolders:{story:`
+<p>Matthew caminó hasta la mesa donde estaban las carpetas. Sophia lo siguió con la mirada.</p>
+<p>Empezó a buscar entre los papeles, levantando hojas y revisando documentos con una ansiedad cada vez más evidente.</p>
+<p class="dialogue">—Esperá. Necesito mostrarte algo.</p>
+<p class="dialogue">—¿Qué es todo esto?</p>
+<p>Matthew no respondió. Abrió una de las carpetas y pasó varias hojas rápidamente.</p>
+<p class="dialogue">—No, no... Tiene que estar acá.</p>
+<p>Una hoja cayó al suelo. Después otra.</p>
+<p>Sophia se inclinó ligeramente para observarlas. Alcanzó a distinguir fotografías de distintas personas, algunas acompañadas por anotaciones que no llegó a leer.</p>
+<p>Matthew encontró finalmente una fotografía y la sostuvo frente a ella.</p>
+<p>Sophia reconoció inmediatamente el rostro.</p>
+<p class="dialogue">—¿Ese es Benjamin?</p>
+<p>Matthew asintió. Su expresión había cambiado por completo.</p>
+<p class="dialogue">—¿De dónde sacaste esta foto?</p>
+<p>Matthew bajó la fotografía. Parecía a punto de quebrarse.</p>
+<p class="dialogue">—NO SÉ CÓMO SALVARLO.</p>
+<p>Sophia se quedó inmóvil.</p>
+<p class="dialogue">—¿Salvarlo de qué?</p>
+<p>Matthew no contestó. Volvió a revisar las carpetas, cada vez más desesperado.</p>
+<p class="dialogue">—Matthew, me estás asustando.</p>
+<p>Él levantó la mirada.</p>
+<p class="dialogue">—No entendés. No entendés lo que está pasando.</p>`,
+decision:"DECISIÓN 2 — ¿CÓMO REACCIONA SOPHIA?",
+choices:[
+["A. «Matthew, voy a llamar a alguien. Necesitás ayuda».","sophiaTalk2","A"],
+["B. «Está bien, me quedo. Pero soltá eso y explicame».","sophiaTalk2","B"],
+["C. «¿Qué tiene que ver Benjamin con todo esto? ¡Explicame!».","sophiaTalk2","C"]
+]},
+
+sophiaReply2A:{story:`<p class="dialogue">—Matthew, voy a llamar a alguien. Necesitás ayuda.</p><p>Sophia empezó a buscar su celular.</p><p>Matthew levantó la cabeza de golpe.</p><p class="dialogue">—No. No llames a nadie.</p><p class="dialogue">—No estás bien. No sé qué está pasando, pero alguien tiene que ayudarte.</p><p>Matthew negó repetidamente con la cabeza.</p><p class="dialogue">—No pueden enterarse. No pueden.</p><p>Su voz comenzó a elevarse.</p>`},
+
+sophiaReply2B:{story:`<p class="dialogue">—Está bien, me quedo. Pero soltá eso y explicame.</p><p>Matthew la miró como si necesitara comprobar que hablaba en serio.</p><p class="dialogue">—¿Me prometés que no te vas a ir?</p><p class="dialogue">—Primero explicame qué está pasando.</p><p>Matthew apretó la fotografía entre los dedos.</p><p class="dialogue">—No puedo. No sé cómo hacerlo.</p><p>Su respiración se volvió más rápida. Sophia comenzó a arrepentirse de haberle prometido quedarse.</p>`},
+
+sophiaReply2C:{story:`<p class="dialogue">—¿Qué tiene que ver Benjamin con todo esto? ¡Explicame!</p><p>Matthew retrocedió un paso.</p><p class="dialogue">—¡No me estás escuchando!</p><p class="dialogue">—¡Porque no me estás explicando nada!</p><p>Matthew dejó la fotografía sobre la mesa y se llevó las manos a la cabeza.</p><p class="dialogue">—No entendés. Nadie entiende.</p><p>Su voz comenzó a elevarse y Sophia se levantó del sillón.</p>`},
+
+sophiaCrisis:{story:`
+<p>Matthew empezó a levantar la voz. Caminaba de un lado a otro, cada vez más desesperado, hasta que terminó cayendo de rodillas mientras gritaba.</p>
+<p class="dialogue">—¡SI NO QUERÉS QUE TE MATEN, QUEDATE!</p>
+<p>Sophia retrocedió, sin entender qué estaba ocurriendo.</p>
+<p class="dialogue">—¿De qué estás hablando?</p>
+<p>Matthew volvió a gritar.</p>
+<p class="dialogue">—¡Si no querés terminar mal... quedate!</p>
+<p>Entonces agarró un cuchillo y comenzó a golpearlo repetidamente contra una superficie de madera cercana.</p>
+<p>El ruido hizo que Sophia se sobresaltara.</p>
+<p>En medio del desorden, varias carpetas cayeron al suelo. Algunas se abrieron y dejaron escapar hojas y fotografías.</p>
+<p>Sophia alcanzó a distinguir imágenes de distintas personas. No pudo detenerse a observarlas: Matthew seguía alterado y ella necesitaba salir de allí.</p>
+<p>Tenía que escapar.</p>`,
+decision:"DECISIÓN 3 — ¿POR DÓNDE ESCAPA SOPHIA?",
+choices:[
+["A. Puerta principal","escape","door","Salida más riesgosa: Matthew está cerca de la entrada."],
+["B. Ventana de la planta baja","escape","window","Salida más cercana: parece la alternativa más directa."],
+["C. Segundo piso","escape","upstairs","Investigar algo antes de escapar: Sophia puede descubrir algo, pero se expone a más riesgos."]
+]},
+
+sophiaDoor:{story:`<p>Sophia miró hacia la entrada. Matthew estaba cerca de ese sector de la casa.</p><p>Avanzó con cuidado hasta la puerta. Junto a ella encontró dos llaves.</p><p>Tenía que elegir rápidamente.</p>`},
+
+doorDelay:{story:`<p>La llave no encajó. Sophia tuvo que retirarla y probar con la otra.</p><p>Había perdido unos segundos. Desde el interior de la casa todavía llegaban los gritos de Matthew.</p>`,continueLabel:"PROBAR LA OTRA LLAVE"},
+
+doorEscape:{story:g=>`
+<p>${g.qte_last_success?"Sophia eligió la llave correcta. La cerradura cedió y pudo abrir la puerta.":"Después de probar la otra llave, Sophia consiguió abrir la puerta."}</p>
+<p>Salió de la casa y se alejó de la entrada sin mirar atrás.</p>
+<p>Cuando llegó a la calle, siguió caminando hasta estar a una distancia prudente.</p>
+<div class="end-note">FIN DE LA ESCENA 2</div>`},
+
+sophiaWindow:{story:`
+<p>Sophia se dirigió hacia una ventana de la planta baja. Parecía una salida más directa, pero al intentar abrirla descubrió que estaba trabada.</p>
+<p>Miró alrededor. Cerca había algunos objetos que podían servirle.</p>`,
+decision:"DECISIÓN — ¿CÓMO INTENTA ABRIRLA?",
+choices:[
+["A. Usar un objeto metálico para liberar el cierre.","windowMethod","metal"],
+["B. Agarrar un ladrillo para romper el vidrio.","windowMethod","brick"]
+]},
+
+windowMetalDelay:{story:`<p>El primer intento no consiguió liberar el cierre. Sophia tuvo que cambiar el ángulo y volver a intentarlo.</p><p>El ruido de la casa la obligó a apurarse.</p>`,continueLabel:"VOLVER A INTENTARLO"},
+
+windowBrickDelay:{story:`<p>El golpe no dio en el lugar adecuado. Sophia se sobresaltó y tuvo que intentarlo nuevamente.</p><p>No podía quedarse allí demasiado tiempo.</p>`,continueLabel:"VOLVER A INTENTARLO"},
+
+windowEscape:{story:g=>`
+${g.sophia_window_method==="brick"&&g.qte_last_success?`
+<p>Sophia levantó el ladrillo y lo lanzó contra la parte central de la ventana.</p>
+<p>El impacto rompió el vidrio. Los fragmentos cayeron y dejaron una abertura por la que podía escapar.</p>
+<p>Sin perder tiempo, Sophia pasó por la ventana rota para llegar al exterior. Mientras escapaba, un borde de vidrio le produjo un corte en la pierna.</p>
+<p>El dolor la hizo detenerse apenas un instante, pero siguió huyendo. Se alejó de la casa hasta alcanzar la calle.</p>
+` : `
+<p>${g.qte_last_success?"Sophia consiguió abrir la ventana.":"Después de varios intentos, Sophia consiguió abrir la ventana."}</p>
+<p>El cierre finalmente cedió. Sophia se deslizó hacia el exterior y llegó al otro lado.</p>
+<p>Una vez afuera, se alejó rápidamente hasta alcanzar la calle.</p>
+`}
+<div class="end-note">FIN DE LA ESCENA 2</div>`},
+
+sophiaUpstairs:{story:`
+<p>Sophia decidió subir las escaleras. Antes de escapar, quería averiguar qué estaba pasando.</p>
+<p>El segundo piso estaba mucho más silencioso. Avanzó por el pasillo, intentando no hacer ruido.</p>
+<p>Al llegar cerca de una de las habitaciones, escuchó una voz masculina detrás de la puerta de la izquierda.</p>
+<p class="dialogue">—...No puede enterarse.</p>
+<p>Sophia se detuvo. No logró reconocer la voz ni escuchar el resto de la conversación.</p>
+<p>Entonces oyó movimiento detrás de ella.</p>
+<p>Matthew apareció al otro extremo del pasillo.</p>
+<p class="dialogue">—¿Qué estás haciendo?</p>
+<p>Sophia se quedó inmóvil.</p>
+<p class="dialogue">—¿Estabas escuchandolo a el?</p>
+<p class="dialogue">—¿al que está ahí adentro?</p>
+<p>Matthew no respondió y comenzó a acercarse.</p>
+<p>Sophia entendió que tenía que escapar de allí inmediatamente.</p>`},
+
+upstairsChairSuccess:{story:`<p>Sophia encontró una silla y la colocó junto a la ventana. Consiguió alcanzar el marco y prepararse para salir.</p>`},
+upstairsChairFail:{story:`<p>La silla se movió y Sophia tuvo que acomodarla nuevamente. Escuchó los pasos de Matthew acercándose por el pasillo.</p>`},
+upstairsWindowSuccess:{story:`<p>Consiguió abrir la ventana y pasar al exterior. Del otro lado había un techo angosto que daba hacia el jardín.</p>`},
+upstairsWindowFail:{story:`<p>La ventana se resistió. Sophia tuvo que hacer un segundo intento antes de conseguir abrirla.</p>`},
+upstairsRoofSuccess:{story:`<p>Sophia avanzó por el borde del techo con cuidado. Debajo podía distinguir el jardín de la casa.</p>`},
+upstairsRoofFail:{story:`<p>Perdió el equilibrio por un instante y tuvo que detenerse para recuperar estabilidad. No podía quedarse allí.</p>`},
+upstairsGardenSuccess:{story:`<p>Sophia consiguió bajar desde el techo hasta el jardín. Al llegar al suelo, se alejó de la casa.</p>`},
+upstairsGardenFail:{story:`<p>El descenso fue más complicado de lo esperado. Sophia tuvo que buscar otro punto para llegar al jardín.</p>`},
+
+upstairsEscape:{story:`
+<p>Sophia cruzó el jardín y alcanzó la calle.</p>
+<p>Se alejó de la casa sin detenerse.</p>
+<p>La voz que había escuchado detrás de aquella puerta seguía resonando en su cabeza.</p>
+<p>No sabía quién había hablado ni qué era lo que no debía enterarse.</p>
+<div class="end-note">FIN DE LA ESCENA 2</div>`},
+
+/* ESCENA 3 — JHONNY */
+
+johnnyStart:{story:`
+<p><span class="muted">21:15 · Casa de Jhonny</span></p>
+<p>La habitación de Jhonny estaba bastante desordenada. Sobre la cama había ropa, una mochila abierta y varias cosas que había ido juntando durante la tarde.</p>
+<p>Frente al espejo, terminó de acomodarse el disfraz de médico de la peste. La máscara le cubría buena parte del rostro y el aspecto general era bastante convincente.</p>
+<p>Se observó unos segundos y ladeó la cabeza.</p>
+<p class="dialogue">—Bueno... esto va a quedar buenísimo.</p>
+<p>La idea era sorprender a los demás con una broma. No tenía demasiado planeado cómo iba a salir todo, pero estaba seguro de que la reacción iba a valer la pena.</p>
+<p>Su celular vibró sobre la cama. Tenía mensajes del grupo.</p>
+<p class="phone"><span class="phone-label">GRUPO</span><br><span class="phone-message">¿Ya estás listo?<br>Mandá foto del disfraz.<br>No caigas tarde esta vez.</span></p>
+<p>Jhonny soltó una risa y guardó el celular. Terminó de preparar sus cosas y salió de su casa para encontrarse con los demás.</p>
+<p>No tenía pensado hacer la broma solo. Sus amigos también iban a formar parte del plan.</p>`,
+continueLabel:"SALIR DE CASA"},
+   johnnyFriends:{story:`
+<p>Jhonny encontró a sus amigos unas cuadras más adelante. Apenas lo vieron, empezaron a reírse del disfraz.</p>
+<p class="dialogue">—No puede ser que vayas a salir así —dijo uno.</p>
+<p class="dialogue">—Es la idea —contestó Jhonny.</p>
+<p>Los demás siguieron haciendo comentarios mientras avanzaban hacia la casa de Matthew.</p>
+<p>La noche estaba tranquila. Sin embargo, cuando estaban llegando, uno de ellos empezó a caminar más despacio.</p>
+<p class="dialogue">—Che... ¿ustedes están seguros de que tenemos que estar acá?</p>
+<p>Otro miró hacia la casa.</p>
+<p class="dialogue">—No sé. Es medio raro venir a esta hora.</p>
+<p>Jhonny los miró. No entendía por qué de repente estaban tan preocupados.</p>
+<p class="dialogue">—Dale, no sean cagones. Es una broma nada más.</p>
+<p>Uno de sus amigos volvió a mirar hacia la casa.</p>
+<p class="dialogue">—No sé, Jhonny. A mí no me convence.</p>
+<p>Jhonny tenía dos opciones: seguir cargándolos por estar asustados o intentar tranquilizarlos para que continuaran acompañándolo.</p>`,
+decision:"DECISIÓN — ¿CÓMO REACCIONA JHONNY?",
+choices:[
+["A. Burlarse de sus amigos. «¿En serio se asustaron por eso?».","johnnyDecision","burlarse"],
+["B. Tranquilizarlos. «Pará, no pasa nada. Estamos juntos».","johnnyDecision","tranquilizar"]
+]},
+
+johnnyTease:{story:`
+<p>Jhonny soltó una carcajada.</p>
+<p class="dialogue">—¿En serio se asustaron por eso? Dale, no sean cagones.</p>
+<p>Uno de sus amigos lo miró con poca gracia.</p>
+<p class="dialogue">—Bueno, pará. Si no querés entender, problema tuyo.</p>
+<p class="dialogue">—¿Qué? ¿Ahora se van a ir?</p>
+<p class="dialogue">—Y... si te vas a hacer el vivo, sí.</p>
+<p>Los demás intercambiaron miradas. Finalmente, decidieron no seguir acompañándolo.</p>
+<p class="dialogue">—Nosotros nos quedamos por acá. No vamos a meternos en esa casa.</p>
+<p>Jhonny negó con la cabeza, todavía sin tomarse demasiado en serio la situación.</p>
+<p class="dialogue">—Bueno, hagan lo que quieran.</p>
+<p>Sus amigos se alejaron y decidieron esperar a cierta distancia. Jhonny continuó hacia la parte trasera de la casa de Matthew.</p>`,
+continueLabel:"IR DETRÁS DE LA CASA"},
+
+johnnyCalm:{story:`
+<p>Jhonny levantó las manos, intentando tranquilizarlos.</p>
+<p class="dialogue">—Pará, no pasa nada. Estamos juntos. Es una broma, nada más.</p>
+<p>Uno de sus amigos lo miró con cierta desconfianza.</p>
+<p class="dialogue">—¿Y si sale alguien?</p>
+<p class="dialogue">—Nos vamos. No vamos a hacer nada raro.</p>
+<p>Los demás se miraron entre sí. Después de unos segundos, uno de ellos asintió.</p>
+<p class="dialogue">—Bueno. Pero si pasa algo, nos vamos todos.</p>
+<p class="dialogue">—Obvio —respondió Jhonny.</p>
+<p>Los cuatro continuaron juntos hasta la parte trasera de la casa de Matthew.</p>`,
+continueLabel:"IR DETRÁS DE LA CASA"},
+
+johnnyArrival:{story:g=>`
+<p>Jhonny llegó hasta la parte trasera de la casa de Matthew junto a sus amigos, si todavía estaban acompañándolo.</p>
+${g.johnny_friends_fled?`
+<p>Sus amigos se habían quedado a cierta distancia, tal como habían dicho. Jhonny decidió continuar unos metros más, hasta encontrar un lugar desde el que pudiera observar la vivienda.</p>
+` : `
+<p>Sus amigos lo siguieron hasta el fondo de la propiedad. Buscaron un lugar desde el que pudieran observar la casa sin quedar demasiado expuestos.</p>
+`}
+<p>La idea era esperar un rato y ver si conseguían distinguir algún movimiento en el interior.</p>
+<p>Jhonny se acomodó la máscara del disfraz y miró hacia las ventanas.</p>
+<p class="dialogue">—Bueno... ahora hay que esperar.</p>
+${g.johnny_friends_fled?`
+<p>Desde donde estaba, todavía podía distinguir a sus amigos a unos metros. No parecían tener intención de acercarse más.</p>
+` : `
+<p>Los demás se quedaron cerca, atentos a cualquier movimiento.</p>
+`}
+<p>Pasaron unos minutos. No parecía haber movimiento.</p>`,
+continueLabel:"ESPERAR DETRÁS DE LA CASA"},
+
+johnnyWait:{story:g=>`
+<p>El tiempo pasaba y Jhonny seguía detrás de la casa de Matthew, esperando ver algo que llamara su atención.</p>
+<p>Desde allí podía observar una parte de la vivienda. No se escuchaban voces ni se distinguía movimiento en las habitaciones.</p>
+${g.johnny_friends_fled?`
+<p>Sus amigos continuaban a cierta distancia. Jhonny estaba prácticamente solo en el fondo de la propiedad.</p>
+` : `
+<p>Sus amigos permanecían cerca de él. Uno miró la hora en su celular.</p>
+<p class="dialogue">—¿Cuánto más vamos a esperar?</p>
+<p class="dialogue">—Un rato —respondió Jhonny, sin apartar la mirada de la casa.</p>
+`}
+<p>Entonces escuchó pasos detrás de él.</p>
+<p>Alguien se estaba acercando.</p>`,
+continueLabel:"DARTE VUELTA"},
+
+johnnyMeet:{story:g=>`
+<p>Jhonny giró rápidamente al escuchar los pasos. Una figura se acercaba desde un costado de la casa.</p>
+<p>No llegó a reconocer quién era. La oscuridad y la máscara le dificultaban distinguir bien los detalles.</p>
+<p>De repente, la figura se acercó y lo sorprendió.</p>
+<p class="dialogue">—¡BU!</p>
+<p>Jhonny dio un salto y se llevó una mano al pecho.</p>
+<p class="dialogue">—¡LA PUTA MADRE!</p>
+<p>La persona que tenía delante empezó a reírse.</p>
+<p>Era Kally.</p>
+<p class="dialogue">—¡JAJAJA! ¡No sabés la cara que pusiste!</p>
+<p>Jhonny se quedó mirándola unos segundos. Después se sacó un poco la máscara.</p>
+<p class="dialogue">—¡Kally! ¿Qué hacés? ¡Casi me matás del susto!</p>
+<p class="dialogue">—¡Yo te tendría que preguntar qué hacés vos! Estás escondido atrás de una casa vestido así.</p>
+<p>Jhonny soltó una carcajada.</p>
+<p class="dialogue">—¡Pensé que eras alguien que venía para acá!</p>
+<p class="dialogue">—Y yo pensé que eras cualquier cosa menos Jhonny.</p>
+<p>Los dos volvieron a reírse. La confusión había sido tan inesperada que, por unos segundos, se olvidaron de dónde estaban.</p>
+<p>Cuando se tranquilizaron, Kally miró el disfraz y después observó la casa.</p>
+<p class="dialogue">—Bueno, ahora en serio. ¿Qué hacés acá?</p>
+<p class="dialogue">—Vine con unos amigos. Queríamos hacer una broma.</p>
+<p class="dialogue">—¿Una broma en la casa de Matthew?</p>
+<p class="dialogue">—Más o menos.</p>
+<p>Kally miró hacia la vivienda y después volvió a mirar a Jhonny.</p>
+<p class="dialogue">—¿Y tus amigos?</p>
+${g.johnny_friends_fled?`
+<p class="dialogue">—Se quedaron más atrás. No estaban muy convencidos de venir.</p>
+<p class="dialogue">—¿Y vos viniste igual?</p>
+<p class="dialogue">—Obviamente.</p>
+` : `
+<p class="dialogue">—Están por ahí, cerca. Vinimos todos juntos.</p>
+<p class="dialogue">—Ah, bueno. Por lo menos no viniste solo.</p>
+`}
+<p>Jhonny miró otra vez hacia la casa. Kally siguió su mirada.</p>
+<p class="dialogue">—Igual... ¿qué hacemos acá? —preguntó ella.</p>
+<p>Jhonny se encogió de hombros.</p>
+<p class="dialogue">—No sé. ¿Vos qué hacés acá?</p>
+<p class="dialogue">—Tampoco sé si quiero explicártelo.</p>
+<p>Jhonny soltó una risa corta.</p>
+<p class="dialogue">—Entonces estamos igual.</p>
+<p>Kally volvió a mirar la casa. La sonrisa se le fue apagando lentamente.</p>
+<p class="dialogue">—Es raro estar acá a esta hora.</p>
+<p class="dialogue">—Sí... ahora que lo decís, un poco.</p>
+<p>Los dos se quedaron en silencio. Habían llegado por motivos distintos, pero ahora estaban ahí, juntos, sin tener muy claro qué hacer.</p>
+${g.sophia_broke_window?`
+<p>Entonces Jhonny notó algo en una de las ventanas de la planta baja.</p>
+<p>El vidrio estaba roto.</p>
+<p class="dialogue">—Che, Kally... mirá eso.</p>
+<p>Kally siguió la dirección de su mirada.</p>
+<p class="dialogue">—¿Qué cosa?</p>
+<p>Jhonny señaló la ventana.</p>
+<p class="dialogue">—La ventana. Está rota.</p>
+<p>Kally se acercó un poco para verla mejor.</p>
+<p class="dialogue">—Tenés razón. ¿Qué habrá pasado?</p>
+<p class="dialogue">—No sé. Parece que alguien la rompió desde adentro.</p>
+<p class="dialogue">—¿Y si alguien salió por ahí?</p>
+<p>Jhonny volvió a mirar la ventana.</p>
+<p class="dialogue">—Puede ser. Pero no vimos a nadie salir.</p>
+<p class="dialogue">—Capaz pasó antes de que llegáramos.</p>
+<p>Jhonny no respondió. La ventana rota era lo primero extraño que habían visto desde que estaban detrás de la casa.</p>
+` : `
+<p>Jhonny volvió a mirar hacia la casa. No había conseguido ver nada extraño desde donde estaba.</p>
+`}
+<p>La noche parecía haberse quedado en pausa. Ninguno de los dos sabía si debía acercarse, esperar o simplemente irse.</p>`,
+continueLabel:"CONTINUAR"},
+
+johnnyWindowEffect:{story:`
+<p>Jhonny seguía mirando la ventana rota. Kally se había acercado un poco más, intentando distinguir qué había ocurrido.</p>
+<p class="dialogue">—No parece que se haya roto sola —dijo ella.</p>
+<p class="dialogue">—No. Alguien tuvo que romperla.</p>
+<p class="dialogue">—¿Y si fue alguien que estaba adentro?</p>
+<p>Jhonny miró hacia el interior de la casa, pero desde donde estaban no podía distinguir demasiado.</p>
+<p class="dialogue">—Puede ser que alguien haya escapado por ahí.</p>
+<p>Kally volvió a mirar el vidrio.</p>
+<p class="dialogue">—Entonces alguien estuvo en problemas hace un rato.</p>
+<p>Jhonny no contestó. No sabía quién había roto la ventana ni qué había pasado dentro de la casa.</p>
+<p>Pero aquella noche acababa de sumar una nueva incógnita.</p>`,
+                    continueLabel:"CONTINUAR"},
+
+johnnyEnd:{story:`
+<p>Jhonny miró una vez más hacia la casa de Matthew.</p>
+<p>Kally seguía a su lado. La broma que había planeado parecía haber quedado bastante lejos de lo que estaba sucediendo ahora.</p>
+<p>Los dos permanecieron unos segundos en silencio, intentando decidir qué hacer.</p>
+<div class="end-note">FIN DE LA ESCENA 3<br><br>LA NOCHE CONTINÚA</div>`,
+continueLabel:"CONTINUAR A ESCENA 4"},
+
+/* ESCENA 4 — NICHOLAS Y ROSSI */
+
+rossiArrival:{story:g=>`
+<p><span class="muted">21:__ · Casa de Matthew</span></p>
+<p>Nicholas y Rossi llegaron finalmente a la casa de Matthew. Nicholas caminaba unos pasos por delante, con la mirada fija en la entrada.</p>
+${g.sophia_broke_window?`
+<p>Antes de llegar a la puerta, Rossi notó algo extraño: una de las ventanas de la planta baja tenía el vidrio roto. Había fragmentos alrededor del marco y un hueco oscuro detrás.</p>
+<p class="dialogue">—Nicholas... mirá eso.</p>
+<p>Él apenas giró la cabeza.</p>
+<p class="dialogue">—¿Qué cosa?</p>
+<p class="dialogue">—La ventana. Está rota.</p>
+<p>Nicholas la observó unos segundos, pero enseguida volvió a mirar la entrada.</p>
+`:g.sophia_window_opened||g.sophia_escape==="upstairs"?`
+<p>Rossi levantó la mirada hacia el segundo piso. Una de las ventanas estaba abierta.</p>
+<p class="dialogue">—¿Esa ventana estaba abierta antes?</p>
+<p>Nicholas miró hacia arriba, aunque no consiguió distinguir demasiado desde la calle.</p>
+<p class="dialogue">—No sé. Vamos.</p>
+`:`
+<p>Desde afuera, la casa parecía tranquila. No había nada a simple vista que explicara por qué Nicholas estaba tan alterado.</p>
+`}
+<p>Él se detuvo frente a la entrada. Tenía el celular en una mano y las llaves en la otra.</p>
+<p>Rossi se quedó a su lado. Por primera vez desde que habían salido, ninguno de los dos dijo nada.</p>
+<p>Nicholas miró la puerta.</p>
+<p>Podía llamar a Matthew para que saliera o acercarse sin anunciarse.</p>`,
+decision:"DECISIÓN 1 — ¿CÓMO SE ACERCA NICHOLAS?",
+choices:[
+["A. Gritar el nombre de Matthew.","rossiArrivalCall",true],
+["B. Acercarse en silencio.","rossiArrivalCall",false]
+]},
+
+rossiKnockNoise:{story:`
+<p>Nicholas levantó la voz desde la entrada.</p>
+<p class="dialogue">—¡MATTHEW!</p>
+<p>El llamado se perdió unos instantes en el silencio de la casa.</p>
+<p>Entonces, desde la planta alta, llegó un ruido.</p>
+<p>Unos golpeteos secos, separados entre sí, como si algo estuviera chocando contra una superficie.</p>
+<p>Rossi levantó la cabeza de inmediato.</p>
+<p class="dialogue">—¿Escuchaste eso?</p>
+<p>Nicholas se quedó mirando hacia las ventanas del segundo piso.</p>
+<p class="dialogue">—Sí.</p>
+<p>El ruido no volvió a repetirse. La casa quedó en silencio otra vez, pero ninguno de los dos parecía tranquilo.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiConversation:{story:`
+<p>Rossi se acercó un poco más a Nicholas. La casa le daba una sensación difícil de explicar. Había algo en el silencio, en las ventanas y en la forma en que él miraba la entrada que no terminaba de convencerla.</p>
+<p class="dialogue">—Nicholas, no me gusta esto.</p>
+<p>Él no apartó la vista de la puerta.</p>
+<p class="dialogue">—No empieces.</p>
+<p class="dialogue">—No, escuchame. Esta casa me da mala espina. No sabemos qué está pasando adentro.</p>
+<p>Nicholas apretó la mandíbula.</p>
+<p class="dialogue">—Por favor, Rossi. No ahora.</p>
+<p>Ella se cruzó de brazos, cada vez más molesta.</p>
+<p class="dialogue">—Entonces prometeme que me vas a proteger. Por lo que más quieras en el mundo, Nicholas. No me dejes sola si pasa algo.</p>
+<p>Nicholas finalmente se dio vuelta para mirarla.</p>
+<p>Estaba preocupado, tenso y cada vez tenía menos paciencia. Rossi esperaba una respuesta.</p>`,
+decision:"DECISIÓN 2 — ¿CÓMO RESPONDE NICHOLAS?",
+choices:[
+["A. Responder enojado.","rossiNicholasReply","angry"],
+["B. Responder con normalidad.","rossiNicholasReply","normal"]
+]},
+
+rossiAngry:{story:`
+<p>Nicholas soltó el aire por la nariz y la miró con evidente fastidio.</p>
+<p class="dialogue">—¡Rossi, mi hermano está desaparecido! ¿Podés dejar de pensar por un segundo que todo se trata de vos?</p>
+<p>Rossi se quedó mirándolo, dolida por la forma en que le había hablado.</p>
+<p class="dialogue">—No te estoy pidiendo que te olvides de Benjamin. Te estoy pidiendo que no te olvides de mí.</p>
+<p>Nicholas apartó la mirada. La discusión no había hecho más que aumentar la tensión entre los dos.</p>
+<p>Rossi negó con la cabeza, todavía enojada.</p>
+<p class="dialogue">—Más te vale preocuparte por mí también si me pasa algo.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiNormal:{story:`
+<p>Nicholas bajó un poco el tono.</p>
+<p class="dialogue">—Estoy preocupado por mi hermano, Rossi. No sé dónde está ni qué le pasó. Necesito que entiendas eso.</p>
+<p>Rossi lo miró unos segundos. La explicación no pareció tranquilizarla; por el contrario, terminó de enojarla.</p>
+<p class="dialogue">—¡Y vos necesitás entender que yo también estoy acá!</p>
+<p>Se acercó un poco más.</p>
+<p class="dialogue">—Más te vale preocuparte por mí también si me pasa algo.</p>
+<p>Nicholas no respondió. Volvió a mirar la puerta.</p>`,
+continueLabel:"ACERCARSE A LA PUERTA"},
+
+rossiDoor:{story:`
+<p>Nicholas se acercó a la puerta y golpeó con fuerza.</p>
+<p class="dialogue">—¡Matthew, hijo de puta, abrí la puerta!</p>
+<p>Esperó apenas unos segundos.</p>
+<p>Desde el interior comenzaron a escucharse gritos. No se entendían las palabras, pero era evidente que algo estaba pasando adentro.</p>
+<p>Nicholas se quedó inmóvil. La preocupación en su cara se transformó en desesperación.</p>
+<p>Se acercó todavía más a la puerta y levantó la voz.</p>
+<p class="dialogue">—¿Benjamin? ¿Benjamin, me oís? ¡Soy Nicholas, estoy acá!</p>
+<p>Rossi lo observó. Nunca lo había escuchado llamar a su hermano de esa manera.</p>
+<p>Durante unos segundos no se escuchó nada más.</p>
+<p>Entonces, un estruendo llegó desde el interior de la casa.</p>
+<p>El vidrio se rompió con un ruido seco que sacudió el silencio.</p>
+<p>Nicholas miró hacia arriba, sin entender qué acababa de ocurrir.</p>
+<p>Rossi retrocedió un paso.</p>
+<p>El silencio que siguió fue todavía peor.</p>
+<p>Nicholas volvió a mirar la puerta. Ya no estaba dispuesto a esperar.</p>`,
+decision:"DECISIÓN 3 — ¿QUÉ HACE ROSSI?",
+choices:[
+["A. Insistir en que Nicholas no rompa la puerta.","rossiDoorChoice","insist"],
+["B. Ayudarlo a derribar la puerta.","rossiDoorChoice","help"]
+]},
+
+rossiHelpDoor:{story:`
+<p>Rossi se acercó a Nicholas.</p>
+<p class="dialogue">—Está bien. Te ayudo.</p>
+<p>Los dos se prepararon y empujaron juntos. La puerta resistió al principio, pero finalmente cedió.</p>
+<p>Nicholas entró primero y Rossi lo siguió.</p>
+<p>La casa quedó abierta detrás de ellos.</p>
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
+continueLabel:"CONTINUAR A ESCENA 5"},
+
+rossiHit:{story:`
+<p>Rossi se interpuso para intentar detenerlo.</p>
+<p class="dialogue">—¡Nicholas, pará! ¡No la rompas!</p>
+<p>Él estaba demasiado alterado para escucharla. En medio del forcejeo, hizo un movimiento brusco para apartarla y terminó golpeándola.</p>
+<p>Rossi retrocedió, llevándose una mano al lugar del impacto. Se quedó quieta, sorprendida por lo que acababa de pasar.</p>
+<p>Nicholas la miró apenas un instante, pero no se detuvo.</p>
+<p>La relación entre los dos acababa de cambiar de una manera que ya no podía deshacerse.</p>
+<div class="end-note">EFECTO MARIPOSA</div>`,
+continueLabel:"CONTINUAR"},
+
+rossiDoorAlone:{story:`
+<p>Rossi intentó detenerlo, pero Nicholas no cambió de idea.</p>
+<p class="dialogue">—¡Nicholas, esperá!</p>
+<p>Él se apartó y siguió intentando abrirse paso.</p>
+<p>Después de varios intentos, consiguió derribar la puerta por su cuenta.</p>
+<p>Nicholas entró en la casa. Rossi permaneció del lado de afuera, frente a la entrada abierta.</p>
+<p>Él se dio vuelta para mirarla.</p>
+<p class="dialogue">—¿Venís?</p>`,
+continueLabel:"DECIDIR SI ENTRA ROSSI"},
+
+rossiEntryChoice:{story:`
+<p>Nicholas ya había entrado. Desde el umbral, Rossi podía ver parte del interior de la casa, pero no sabía qué iba a encontrar si lo seguía.</p>
+<p>Tenía que decidir si entraba con él o si se quedaba afuera.</p>`,
+decision:"DECISIÓN 4 — ¿QUÉ HACE ROSSI?",
+choices:[
+["A. Entrar a la casa con Nicholas.","rossiEntry","enter"],
+["B. Quedarse afuera.","rossiEntry","outside"]
+]},
+
+rossiEnter:{story:`
+<p>Rossi miró una vez más hacia el interior y finalmente cruzó la puerta.</p>
+<p>Nicholas no esperó. Se internó en la casa y ella fue detrás de él.</p>
+<p>Ahora los dos estaban adentro.</p>
+<p>Rossi no sabía qué había ocurrido en aquella casa ni qué podían encontrar, pero ya no había vuelta atrás.</p>
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI ENTRÓ A LA CASA</div>`,
+continueLabel:"CONTINUAR A ESCENA 5"},
+
+rossiOutside:{story:g=>`
+<p>Rossi no cruzó el umbral.</p>
+<p class="dialogue">—No. Yo me quedo acá.</p>
+<p>Nicholas la miró desde el interior, pero no insistió. Se dio vuelta y siguió avanzando por la casa.</p>
+<p>Rossi permaneció afuera, junto a la puerta que acababan de derribar.</p>
+${g.rossi_golpe?`
+<p>El golpe que había recibido seguía siendo visible. No iba a ser fácil explicar lo ocurrido sin que alguien sospechara.</p>
+`:`
+<p>No tenía ninguna marca visible que la relacionara con el forcejeo de la puerta. Si necesitaba explicar por qué se había quedado afuera, todavía podía sostener su versión.</p>
+`}
+<div class="end-note">FIN DE LA ESCENA 4<br><br>ROSSI SE QUEDÓ AFUERA</div>`,
+continueLabel:"CONTINUAR A ESCENA 5"}
+,
+
+/* ESCENA 5 — KALLY Y JHONNY */
+
+scene5Start:{story:g=>`
+<p><span class="muted">Más tarde · Exterior de la casa de Matthew</span></p>
+<p>Kally se acercó a la casa. Jhonny caminaba a su lado, todavía vestido con el disfraz de médico de la peste que había llevado para asustar a Matthew.</p>
+${g.sophia_broke_window?`
+<p>Al llegar, los dos repararon en la ventana rota. Jhonny se quedó mirando el hueco del vidrio. Esta vez no se colocó la máscara: la situación ya no le parecía una broma.</p>
+<p>Kally se acercó con cuidado. Entre los fragmentos distinguió una mancha oscura sobre uno de los bordes.</p>
+<p class="dialogue">—No... esto no lo rompió el viento. Hay sangre.</p>
+<p>Se apartó enseguida. Ya no quiso intentar entrar por esa ventana. Rodeó la casa hasta encontrar otra ventana en la parte trasera, y Jhonny la acompañó.</p>
+`:`
+<p>La ventana de la planta baja estaba intacta. Jhonny se acomodó la máscara con pico: todavía conservaba la intención de darle un susto a Matthew.</p>
+<p>Kally no vio nada fuera de lo normal. Se dirigió directamente hacia una ventana lateral y buscó la manera de entrar.</p>
+`}
+<p>Finalmente, Kally consiguió pasar al interior. Jhonny se quedó del otro lado, junto a la ventana.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5Threshold:{story:g=>`
+<p>Kally estaba dentro de la casa, en el living. La oscuridad hacía que los muebles y las paredes parecieran distintos. Jhonny seguía afuera, junto a la ventana.</p>
+<p class="dialogue">—¿Qué hago? ¿Entro?</p>
+${g.jhonny_entrada_decision==="DESAFIO"?`<p>La voz de Jhonny sonaba amortiguada por la máscara. Kally sabía que él se había tomado el desafío como un juego.</p>`:g.sophia_broke_window?`<p>Jhonny habló sin máscara. Su tono era más serio que antes.</p>`:`<p>La voz de Jhonny llegó desde el otro lado de la ventana, amortiguada por el pico de la máscara.</p>`}
+<p>Kally tenía que decidir si quería que entrara o si prefería que se quedara afuera.</p>`,
+decision:"DECISIÓN — ¿QUÉ LE RESPONDE KALLY?",
+choices:[
+["A. «Sí, entrá tranquilo».","jhonnyEntry","SI_TRANQUILO"],
+["B. «No, quedate afuera».","jhonnyEntry","NO_AFUERA"],
+["C. Desafiarlo. «A ver si te animás a entrar».","jhonnyEntry","DESAFIO"]
+]},
+
+scene5Inside:{story:g=>`
+<p>Jhonny terminó entrando a la casa.</p>
+${g.jhonny_entrada_decision==="DESAFIO"?`
+<p>Se tomó el desafío como un juego y cruzó la ventana enseguida. Desde ese momento se mantuvo muy cerca de Kally, siguiéndola a cada paso.</p>
+`:`
+<p>Entró para acompañar a Kally, aunque dejó cierta distancia entre los dos.</p>
+`}
+<p>Apenas avanzaron hacia el living, un grito estalló desde la entrada de la casa.</p>
+<p>Kally se sobresaltó. Jhonny también. Ninguno de los dos reconoció la voz.</p>
+<p>Un golpe fuerte resonó en la planta alta. Después se oyó un estruendo, seguido por el sonido inconfundible de un vidrio rompiéndose.</p>
+<p>Kally miró hacia la ventana. Algo se movió detrás del cristal, apenas una figura fugaz que desapareció de su campo de visión.</p>
+<p>Entonces, un cuerpo cayó desde la planta alta y golpeó el suelo frente a ellos.</p>
+<p>Kally se quedó inmóvil. El susto le había quitado cualquier reacción. Jhonny tampoco supo qué decir.</p>
+<p>Era Matthew.</p>
+<p>La escena frente a ellos no dejaba lugar a dudas: algo terrible acababa de ocurrir dentro de la casa.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5Aftermath:{story:g=>`
+<p>Kally no conseguía apartar la mirada. Las piernas le temblaban y las lágrimas empezaron a caerle sin que pudiera controlarlas.</p>
+${g.jhonny_entrada_decision==="NO_AFUERA"?`
+<p>Jhonny seguía afuera. Desde la ventana observaba a Kally, sin saber cómo ayudarla ni qué había pasado dentro de la casa.</p>
+`:`
+<p>Jhonny se acercó enseguida. Al verla completamente paralizada, la rodeó con los brazos y la sostuvo contra él.</p>
+<p>Kally se aferró a su ropa, todavía sin poder reaccionar.</p>
+`}
+<p>Durante unos segundos, el living quedó sumido en un silencio insoportable.</p>
+<p>Kally necesitaba pedir ayuda.</p>`,
+continueLabel:"LLAMAR A EMERGENCIAS"},
+
+scene5Call:{story:g=>`
+<p>Con las manos temblorosas, Kally buscó el teléfono. Jhonny ${g.jhonny_entrada_decision==="NO_AFUERA"?"seguía al otro lado de la ventana, observándola con preocupación.":"no la soltó; permaneció junto a ella mientras intentaba hablar."}</p>
+<p>La llamada fue atendida.</p>
+<p class="dialogue">KALLY (con la voz entrecortada): —Emergencias... por favor... estamos en la casa... hay un cuerpo... Matthew... ¡vengan ya!</p>
+<p>Del otro lado comenzaron a hacerle preguntas, pero Kally apenas podía responder. La noche había dejado de parecer una broma hacía mucho tiempo.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene5End:{story:g=>`
+<p>Un ruido violento llegó desde la entrada.</p>
+<p>La puerta cedió de golpe y se abrió con un estruendo.</p>
+${g.rossi_entro_casa===true?`
+<p>Nicholas apareció primero, acompañado por Rossi. Los dos entraron rápidamente y se detuvieron al ver lo que había en el living.</p>
+`:`
+<p>Nicholas entró solo. Avanzó unos pasos y se quedó inmóvil al descubrir la escena.</p>
+`}
+<p>Kally seguía junto al teléfono. Jhonny permanecía cerca de ella ${g.jhonny_entrada_decision==="NO_AFUERA"?"del otro lado de la ventana.":"sin apartarse de su lado."}</p>
+<p>Nadie habló enseguida. La casa estaba llena de preguntas y ninguno de ellos tenía todavía las respuestas.</p>
+<div class="end-note">FIN DE LA ESCENA 5<br><br>EL PRÓLOGO CONTINÚA</div>`,
+continueLabel:"CONTINUAR A ESCENA 6"},
+
+/* ESCENA 6 — THOMAS Y CARL */
+
+scene6Start:{story:`
+<p><span class="muted">21:26 · Exterior de un kiosco</span></p>
+<p>Carl estaba dentro de un kiosco, a punto de comprar algo antes de dirigirse a la casa de Matthew. Mientras esperaba, el teléfono vibró con una notificación del sistema de cámaras de seguridad.</p>
+<p>La notificación, recibida a las 21:15, indicaba que una de las cámaras había detectado movimiento en la parte trasera de la propiedad.</p>
+<p>El padre de Matthew le había confiado a Carl la instalación y el mantenimiento del sistema. Carl había colocado personalmente las cámaras y todavía conservaba el acceso.</p>
+<p>Abrió la grabación. La imagen mostraba el patio trasero, apenas iluminado. Al principio no había nadie.</p>
+<p>Entonces apareció una figura vestida completamente de negro. Llevaba algo parecido a una máscara y se acercó desde atrás de la casa hasta entrar en la propiedad.</p>
+<p>Carl amplió la imagen y volvió a reproducir el fragmento, pero no consiguió reconocer a la persona.</p>
+<p class="dialogue">—¿Quién mierda sos...?</p>
+<p>La preocupación le ganó. Si alguien había entrado en la casa, Matthew podía estar en peligro.</p>
+<p>Carl guardó el teléfono, dejó lo que estaba por comprar y salió apurado del kiosco.</p>
+<p class="dialogue">—Tengo que avisarle a Matthew antes de que sea demasiado tarde.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6Thomas:{story:`
+<p>Thomas caminaba por la vereda, rumbo a la casa de Matthew. Iba pensando en el mensaje que había recibido de él a las 20:50.</p>
+<p class="dialogue">—No tiene sentido que me pida venir a esta hora... Es rarísimo estar yendo a la casa de Matthew.</p>
+<p>Al pasar cerca del kiosco, vio a alguien salir corriendo. Reconoció a Carl.</p>
+<p class="dialogue">—¡Carl! ¡CARL!</p>
+<p>Carl frenó y giró la cabeza.</p>
+<p class="dialogue">—¡¿Qué?!</p>
+<p>Thomas apuró el paso para alcanzarlo.</p>
+<p class="dialogue">—¡Pará, boludo! ¿A dónde vas?</p>
+<p class="dialogue">—Estoy yendo a la casa de Matthew.</p>
+<p>Thomas no hizo más preguntas. Empezó a correr a su lado.</p>
+<p>Carl pensó en la alerta que acababa de recibir. Podía contarle a Thomas lo que había visto en las cámaras o guardárselo por el momento.</p>`,
+decision:"DECISIÓN — ¿QUÉ HACE CARL?",
+choices:[
+["A. Contarle a Thomas lo que mostró la cámara.","carlCameras",true],
+["B. No decirle nada y seguir corriendo.","carlCameras",false]
+]},
+
+scene6Tell:{story:`
+<p>Carl decidió contarle.</p>
+<p class="dialogue">—Me acaba de llegar una alerta de las cámaras de la casa. Vi a alguien vestido de negro entrar por la parte de atrás.</p>
+<p>Thomas lo miró, sorprendido.</p>
+<p class="dialogue">—¿Qué? ¿Y sabés quién era?</p>
+<p class="dialogue">—No. Intenté acercar la imagen, pero no pude reconocerlo.</p>
+<p>Thomas volvió la vista hacia el camino. Los dos siguieron corriendo, ahora conscientes de que alguien podía haber entrado en la casa.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6Hide:{story:`
+<p>Carl decidió no contarle lo que había visto.</p>
+<p>Thomas siguió corriendo a su lado, sin saber nada de la alerta ni de la figura que había aparecido en la grabación.</p>
+<p>Carl mantuvo el teléfono guardado. La grabación seguía disponible y tendría que decidir qué hacer con ella más adelante.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6Police:{story:`
+<p>Los dos continuaron corriendo hacia la casa. A lo lejos aparecieron luces azules y rojas.</p>
+<p>Un patrullero frenó frente a ellos. Un oficial bajó y les ordenó detenerse.</p>
+<p class="dialogue">—¡Alto ahí! ¡Alto ahí! ¡Arrodíllense! ¡Arrodíllense!</p>
+<p>Thomas se quedó desconcertado.</p>
+<p class="dialogue">—¡¿Qué?! ¡Pero si nosotros...!</p>
+<p>Los oficiales los redujeron y los detuvieron antes de que pudieran continuar hacia la casa.</p>
+<p>Carl intentó explicar que necesitaba llegar hasta Matthew, pero no lo dejaron avanzar.</p>
+<p>Thomas levantó la mirada hacia la calle. A una cuadra, la casa de Matthew estaba rodeada de patrulleros. Cuatro adolescentes se encontraban afuera, mientras los agentes los subían a los vehículos policiales. Una cinta amarilla y negra delimitaba el perímetro.</p>
+<p>Thomas miró a Carl. Carl no dijo nada.</p>`,
+continueLabel:"CONTINUAR"},
+
+scene6End:{story:`
+<div class="end-note">FIN DE LA ESCENA 6<br><br>LA INVESTIGACIÓN RECIÉN EMPIEZA</div>`,
+continueLabel:"CONTINUAR A ESCENA 7"}
+
+};
+
+/* ESCENA 7 — LOS INTERROGATORIOS (FINAL DEL PRÓLOGO)
+   Se agrega con Object.assign(scenes, escena7); */
+
+function textoSalidaSophia(g){
+  if(g.sophia_escape==="door") return "la puerta principal";
+  if(g.sophia_escape==="window") return g.sophia_broke_window ? "la ventana rota de la planta baja" : "la ventana de la planta baja, que abrió sin romper";
+  if(g.sophia_escape==="upstairs") return "una ventana del segundo piso";
+  return "la salida de la casa";
+}
+function sophiaCortada(g){return g.sophia_escape==="window" && g.sophia_broke_window===true;}
+function ropaElegidaRossi(g){
+  const conjuntos={
+    A:"jeans oscuros, una remera negra y zapatillas",
+    B:"un pantalón claro, una blusa y botas",
+    C:"un pantalón de vestir, una camisa y zapatos",
+    D:"una falda, un suéter y botas"
+  };
+  return conjuntos[g.ropa_rossi]||"la ropa que había elegido para esa noche";
+}
+function relacionRossiBuena(g){
+  const nivel=Number(g.relacion_rossi_nicholas);
+  return nivel>=4 && nivel<=5;
+}
+
+function resumenDecision(titulo, elegido, opciones, consecuencia){
+  const filas=opciones.map(([id,etiqueta,alternativa])=>{
+    const activa=id===elegido;
+    const estado=elegido==null?"NO DISPONIBLE EN ESTA RUTA":(activa?"ELEGISTE":"NO ELEGISTE");
+    return `<li><strong>${estado}:</strong> ${etiqueta}${activa?`<br><span class="muted">Consecuencia: ${consecuencia||"La decisión quedó registrada."}</span>`:`<br><span class="muted">Si se hubiera elegido: ${alternativa}</span>`}</li>`;
+  }).join("");
+  return `<div class="character"><h3>${titulo}</h3><ul>${filas}</ul></div>`;
+}
+function construirResumenPrologo(g){
+  const ropa={A:"Jeans oscuros, remera negra y zapatillas",B:"Pantalón claro, blusa y botas",C:"Pantalón de vestir, camisa y zapatos",D:"Falda, suéter y botas"};
+  const charla1={A:"Insistir para que Nicholas le cuente",B:"Dejarlo procesar lo que escuchó"};
+  const decision3={A:"Aceptar acompañarlo",B:"Dudar, pero terminar yendo",C:"Negarse y después salir detrás de él"};
+  const escape={door:"Puerta principal",window:"Ventana de la planta baja",upstairs:"Segundo piso"};
+  const ventana={metal:"Liberar el cierre con un objeto metálico",brick:"Romper el vidrio con un ladrillo"};
+  const jdec={burlarse:"Hacer la broma con sus amigos",calm:"Mantener la broma bajo control"};
+  const entrada={SI_TRANQUILO:"Permitir que Jhonny entrara",DESAFIO:"Desafiarlo a entrar",NO_AFUERA:"Pedirle que se quedara afuera"};
+  let html=`<p class="muted">Este registro reúne las decisiones tomadas durante el prólogo, las alternativas disponibles y las consecuencias que quedaron guardadas para los próximos capítulos.</p>`;
+  html+=`<h3 class="decision-title">ROSSI</h3>`;
+  html+=`<div class="character"><p><strong>Vestimenta conservada:</strong> ${ropaElegidaRossi(g)}. Rossi mantiene durante el interrogatorio el conjunto que eligió al principio del prólogo.</p><p><strong>Escala de relación con Nicholas:</strong> ${Number(g.relacion_rossi_nicholas)>=4&&Number(g.relacion_rossi_nicholas)<=5?"buena (4–5)":"mala (1–3)"}. Esta escala determina si Rossi intenta encubrirlo automáticamente cuando no entró a la casa y no fue golpeada.</p></div>`;
+  html+=resumenDecision("Ropa",g.ropa_rossi,[...Object.entries(ropa).map(([k,v])=>[k,v,"Rossi habría usado ese conjunto durante la noche."])],"La ropa elegida quedó registrada.");
+  html+=resumenDecision("Cuando Nicholas no quiso explicar la llamada",g.rossi_insistio?"A":"B",[["A",charla1.A,"Nicholas habría tenido más espacio para procesar la noticia."],["B",charla1.B,"Rossi habría insistido y aumentado la tensión entre ambos."]],g.rossi_insistio?"Rossi insistió; la conversación se tensó.":"Rossi le dio espacio.");
+  html+=resumenDecision("Decisión de acompañar a Nicholas",g.decision3, Object.entries(decision3).map(([k,v])=>[k,v,"La discusión y la confianza entre ambos habrían seguido otra dirección."]),"Rossi terminó yendo a la casa de Matthew.");
+  html+=resumenDecision("Respuesta de Nicholas ante la preocupación de Rossi",g.rossi_respuesta_nicholas,[["angry","Responder enojado","La discusión habría sido más tranquila."],["normal","Responder con normalidad","Nicholas habría levantado la voz y reducido la confianza."]],g.rossi_respuesta_nicholas==="angry"?"Nicholas respondió con enojo.":"Nicholas respondió con normalidad.");
+  html+=resumenDecision("Cómo se acercaron a la puerta",g.rossi_grito?"A":"B",[["A","Llamar a Matthew en voz alta","Rossi y Nicholas se habrían acercado en silencio."],["B","Acercarse en silencio","Nicholas habría llamado a Matthew y podría haber escuchado otra respuesta."]],g.rossi_grito?"Nicholas llamó a Matthew y escuchó ruidos.":"Se acercaron sin anunciarse.");
+  html+=resumenDecision("Reacción ante la puerta",g.rossi_ayudo_puerta?"A":"B",[["A","Ayudar a Nicholas a derribarla","Nicholas habría intentado entrar solo y Rossi podría haber quedado afuera."],["B","Insistir en que no la rompiera","Rossi habría evitado el forcejeo, aunque Nicholas habría seguido intentando entrar."]],g.rossi_golpe?"Nicholas golpeó a Rossi y la relación se deterioró.":g.rossi_ayudo_puerta?"Rossi ayudó a abrir la puerta.":"Rossi intentó detenerlo.");
+  html+=resumenDecision("Entrar o quedarse afuera",g.rossi_entro_casa===true?"A":"B",[["A","Entrar a la casa","Rossi habría quedado dentro de la escena y tendría que explicar su presencia."],["B","Quedarse afuera","Rossi habría tenido una versión distinta de lo ocurrido dentro."]],g.rossi_entro_casa?"Rossi entró.":"Rossi se quedó afuera.");
+  html+=resumenDecision("Interrogatorio de Rossi",g.rossi_interrogatorio,[["VERDAD","Decir la verdad","Vargas habría podido detectar inconsistencias en su relato."],["MENTIRA","Mentir","Las cámaras o los testimonios podrían desmentirla."],["ENCUBRIMIENTO","Encubrir a Nicholas","Vargas habría sospechado de la versión."],["SILENCIO","No poder responder","La falta de respuesta habría dejado preguntas abiertas."],["VERDAD_FORZADA","Contar lo ocurrido por la mala relación","La declaración habría perjudicado a Nicholas."]],g.rossi_interrogatorio==="SILENCIO"?"Rossi quedó bloqueada.":"Su declaración quedó registrada.");
+
+  html+=`<h3 class="decision-title">SOPHIA</h3>`;
+  html+=resumenDecision("Primera conversación con Matthew",g.sophia_dialogue1,[["A","Preguntarle directamente qué sucede","Matthew habría reaccionado de otra manera."],["B","Intentar tranquilizarlo","Sophia habría buscado ganar su confianza."],["C","Exigirle que explique la fotografía","La discusión podría haberse vuelto más tensa."]],"La conversación condicionó la reacción de Matthew.");
+  html+=resumenDecision("Reacción ante la fotografía",g.sophia_dialogue2,[["A","Decir que llamaría a alguien","Matthew habría temido que otros conocieran el secreto."],["B","Quedarse y pedir explicaciones","Sophia habría intentado descubrir qué ocurría."],["C","Exigir saber qué tenía que ver Benjamin","La discusión habría sido más directa."]],"Sophia presenció la reacción de Matthew y decidió escapar.");
+  html+=resumenDecision("Salida de la casa",g.sophia_escape,Object.entries(escape).map(([k,v])=>[k,v,"La salida habría dejado rastros y registros distintos."]),`Sophia escapó por ${escape[g.sophia_escape]||"una salida no registrada"}${sophiaCortada(g)?" y terminó cortada por el vidrio":""}.`);
+  if(g.qte_results&&Object.keys(g.qte_results).length){const nombres={qteDoor:"QTE de la puerta",qteMetal:"QTE del cierre de la ventana",qteBrick:"QTE del vidrio",qteChair:"QTE de la silla",qteWindow:"QTE de la ventana del piso superior",qteRoof:"QTE del techo",qteGarden:"QTE del descenso"};html+=`<div class="character"><h3>Resultados de los QTE de Sophia</h3><ul>${Object.entries(g.qte_results).map(([k,v])=>`<li>${nombres[k]||k}: <strong>${v?"ÉXITO":"FALLO"}</strong></li>`).join("")}</ul></div>`;}
+  if(g.sophia_escape==="window") html+=resumenDecision("Método para abrir la ventana",g.sophia_window_method,Object.entries(ventana).map(([k,v])=>[k,v,"Sophia habría salido por una ventana con un estado distinto."]),g.sophia_broke_window?"El vidrio se rompió.":"La ventana se abrió sin romperse.");
+  html+=resumenDecision("Interrogatorio de Sophia",g.sophia_interrogatorio,[["VERDAD_OBLIGATORIA","Decir la verdad por haber salido por la puerta","No había opción de mentir en esta rama."],["VERDAD","Contar lo que vio y por dónde escapó","Vargas habría escuchado su versión completa."],["MENTIRA","Afirmar que Matthew la amenazó con un cuchillo","Vargas no le creyó por falta de antecedentes que respaldaran esa acusación."]],g.sophia_interrogatorio==="MENTIRA"?"Vargas desconfió de su acusación.":"Sophia explicó su salida, aunque Vargas dudó de los documentos y las fotografías.");
+
+  html+=`<h3 class="decision-title">JHONNY</h3>`;
+  html+=resumenDecision("La broma",g.johnny_decision,Object.entries(jdec).map(([k,v])=>[k,v,"Sus amigos y la situación de la broma habrían cambiado."]),"Jhonny llegó vestido de negro con el disfraz.");
+  html+=resumenDecision("La entrada de Jhonny",g.jhonny_entrada_decision,Object.entries(entrada).map(([k,v])=>[k,v,"Su ubicación durante el descubrimiento habría sido diferente."]),"La decisión determinó si Jhonny entró o permaneció afuera.");
+  html+=resumenDecision("Interrogatorio de Jhonny",g.jhonny_interrogatorio,[["VERDAD","Admitir que estaba disfrazado y quería asustar a Matthew","La policía habría conocido el motivo de su presencia."],["MENTIRA","Negar ser el hombre de negro o justificar su presencia","La versión podía entrar en conflicto con las cámaras y con Kally."]],g.jhonny_interrogatorio==="VERDAD"?"Admitió la broma y terminó angustiado por sus amigos.":"Intentó ocultar la broma.");
+
+  html+=`<h3 class="decision-title">KALLY</h3>`;
+  html+=resumenDecision("Permitir que Jhonny entrara",g.jhonny_entrada_decision,Object.entries(entrada).map(([k,v])=>[k,v,"La posición de Jhonny durante el hallazgo habría sido distinta."]),"Kally decidió si Jhonny entraba o se quedaba afuera.");
+  html+=resumenDecision("Declaración sobre Jhonny",g.kally_culpo_jhonny===true?"VERDAD":g.kally_culpo_jhonny===false?"MENTIRA":null,[["VERDAD","Decir que el chico era Jhonny","La identidad de Jhonny quedaría confirmada."],["MENTIRA","Decir que era un amigo cuyo nombre no recuerda","Vargas sospecharía y podría detectar contradicciones."]],g.kally_culpo_jhonny?"Kally identificó a Jhonny.":"Kally ocultó su identidad.");
+
+  html+=`<h3 class="decision-title">CARL</h3>`;
+  html+=resumenDecision("Contarle a Thomas lo de las cámaras",g.carl_conto_camaras_thomas?"A":"B",[["A","Contarle lo que vio","Thomas habría conocido la grabación antes de llegar."],["B","Guardarse la información","Carl habría sido el único que conocía esa grabación."]],g.carl_conto_camaras_thomas?"Carl compartió la información con Thomas.":"Carl se guardó la información.");
+  html+=resumenDecision("Interrogatorio de Carl",g.carl_interrogatorio,[["VERDAD","Revelar las cámaras","La policía habría recibido información sobre el hombre vestido de negro."],["MENTIRA","Decir que hacía una corrida matutina con Thomas","La declaración chocó con el mensaje y el relato de Thomas."],["VERDAD_OBLIGATORIA","Contar la verdad sin elección","Carl no había compartido antes la información con Thomas."]],g.carl_policia_camaras?"La policía conoció las grabaciones.":"La policía no recibió las grabaciones de Carl.");
+
+  html+=`<h3 class="decision-title">THOMAS</h3><div class="character"><p>Thomas no tuvo decisiones de mentira o verdad: contó lo ocurrido, explicó por qué iba a la casa y mostró los mensajes de Matthew, incluido el recibido a las 20:50.${g.carl_interrogatorio==="MENTIRA"?" Su relato contradijo la versión de Carl sobre la supuesta corrida matutina.":""}</p></div>`;
+  html+=`<h3 class="decision-title">NICHOLAS</h3><div class="character"><p>Nicholas contó que creía que Benjamin podía estar en la planta alta y explicó la fotografía que Matthew había tenido. La policía confirmó que no encontró ninguna fotografía. Su relato y su reacción agresiva hicieron que los agentes desconfiaran de él. <strong>Resultado: Nicholas fue detenido como principal sospechoso.</strong></p></div>`;
+  html+=`<h3 class="decision-title">EFECTOS MARIPOSA DEL INTERROGATORIO</h3><div class="character"><ul>
+  <li><strong>Sophia:</strong> ${g.sophia_escape==="door"?"No aparece: salió por la puerta.":"Aparece después de responder la pregunta sobre su huida, tanto si dice la verdad como si miente."}</li>
+  <li><strong>Rossi:</strong> ${g.rossi_interrogatorio==="SILENCIO"?"No aparece: quedó en shock y no pudo responder.":"Aparece inmediatamente después de su respuesta en la pregunta clave."}</li>
+  <li><strong>Carl:</strong> ${g.carl_interrogatorio?"Aparece inmediatamente después de responder si revela o no las cámaras.":"No llegó a responder la pregunta clave."}</li>
+  <li><strong>Jhonny:</strong> ${g.jhonny_interrogatorio?"Aparece inmediatamente después de admitir o negar la broma.":"No llegó a responder la pregunta clave."}</li>
+  </ul></div>`;
+  html+=`<div class="end-note">FIN DEL PRÓLOGO<br><br>LAS DECISIONES QUEDAN GUARDADAS.<br>LA HISTORIA CONTINÚA.</div>`;
+  return html;
+}
+
+const escena7={
+scene7SophiaStart:{story:`<p><span class="muted">23:30 · Sala de interrogatorios</span></p><p>Desde la llamada de emergencia, Morgan Vargas había revisado declaraciones preliminares, registros de patrulleros y las imágenes obtenidas de las cámaras de una vivienda vecina. La noche había dejado de ser una simple investigación por una muerte: cada estudiante parecía haber llegado a la casa por un motivo distinto, y ninguno contaba la misma historia.</p><p>Sophia había sido localizada gracias a las cámaras de la vecina, que la mostraban alejándose de la propiedad de Matthew antes de que llegaran los demás. La sentaron frente a Vargas. La joven parecía agotada.</p><p>La agente abrió una carpeta y levantó la mirada.</p><p class="dialogue">—Vamos a empezar desde el principio.</p>`,continueLabel:"COMENZAR INTERROGATORIO"},
+scene7SophiaQuestion:{story:g=>`<p>Vargas observó a Sophia. ${sophiaCortada(g)?"Una venda cubría el corte que se había hecho al escapar por el vidrio.":"No tenía heridas visibles."}</p><p class="dialogue">—Las cámaras de una vecina te registraron saliendo de la casa de Matthew alrededor de las 20:50. ¿Qué estabas haciendo ahí y por dónde saliste?</p><p>Sophia tragó saliva. La salida que había elegido ya no era un detalle menor: la policía tenía imágenes de su huida.</p><p class="muted">Salida registrada: ${textoSalidaSophia(g)}.</p>`,continueLabel:"RESPONDER"},
+scene7SophiaChoice:{story:`<p>Sophia podía contar lo que había visto o intentar cambiar la forma en que Vargas interpretaba su presencia en la casa.</p>`,decision:"DECISIÓN — ¿QUÉ DECLARA SOPHIA?",choices:[["A. Decir la verdad y explicar exactamente lo que vio.","scene7Sophia","truth"],["B. Mentir y afirmar que Matthew la amenazó.","scene7Sophia","lie"]]},
+scene7SophiaTruth:{story:g=>`<p>Sophia respiró hondo.</p><p class="dialogue">—Fui porque Matthew me había pedido que fuera. Quería hablar conmigo. Me mostró unas cosas, una fotografía y unos documentos. Después empezó a ponerse cada vez más raro y me asusté.</p><p>Explicó cómo había escapado por ${textoSalidaSophia(g)}. ${g.sophia_escape==="upstairs"?"También contó que, al subir, escuchó una voz masculina detrás de una de las puertas. Cuando Vargas le explicó que habían revisado todas las habitaciones y no habían encontrado pruebas de otra persona, Sophia comenzó a inquietarse. Repitió que estaba segura de lo que había escuchado, aunque ya no parecía tan convencida de poder explicarlo.":"También describió lo que alcanzó a ver antes de salir y el estado en que se encontraba Matthew."}</p><p>Vargas anotó cada palabra sin interrumpirla.</p>`,continueLabel:"CONTINUAR"},
+scene7SophiaLie:{story:g=>`<p>Sophia bajó la mirada antes de responder.</p><p class="dialogue">—Matthew me llamó. Me amenazó con un cuchillo. Tuve que escapar.</p><p>${g.sophia_escape==="window"&&g.sophia_broke_window?"Dijo que rompió el vidrio para salir por la ventana.":g.sophia_escape==="window"?"Explicó que destrabó la ventana, la abrió y salió sin romper el vidrio.":g.sophia_escape==="upstairs"?"Aseguró que escapó por el piso de arriba porque las puertas estaban trabadas.":"Dijo que consiguió alejarse de Matthew y salir de la casa."}</p><p>Vargas dejó el bolígrafo sobre la carpeta.</p><p class="dialogue">—¿Matthew te amenazó con un cuchillo?</p><p>Sophia asintió.</p><p class="dialogue">—No tenemos antecedentes de algo así, Sophia. Y no encontramos nada que respalde esa acusación.</p><p>La agente no pareció creerle.</p>`,continueLabel:"CONTINUAR"},
+scene7SophiaClose:{story:`<p>Sophia se quedó callada unos segundos. Después volvió a hablar, esta vez con más urgencia.</p><p class="dialogue">—Había documentos. Fotos de personas. Cosas que no deberían estar ahí. Era material perverso, Vargas. Matthew estaba metido en algo.</p><p>La agente revisó las fotografías tomadas durante el peritaje.</p><p class="dialogue">—No encontramos esos documentos ni esas fotografías en la escena.</p><p class="dialogue">—¡Pero yo los vi!</p><p>Vargas no respondió enseguida. No descartaba que Sophia estuviera ocultando algo, pero tampoco tenía pruebas para confirmar lo que decía.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7SophiaEnd:{story:`<div class="end-note">DECLARACIÓN DE SOPHIA REGISTRADA</div>`,continueLabel:"CONTINUAR"},
+
+scene7RossiStart:{story:g=>`<p>Vargas pidió que entrara Rossi. La joven seguía llevando ${ropaElegidaRossi(g)}; no se había cambiado desde que llegó a la casa de Matthew. ${g.rossi_golpe?"Una marca visible le cruzaba el rostro.":"No tenía golpes visibles en el rostro."} Se sentó frente a la agente, cruzó los brazos y miró la carpeta que tenía delante.</p><p class="dialogue">—Rossi, ¿qué estuviste haciendo en la casa de Matthew?</p>`,continueLabel:"RESPONDER"},
+scene7RossiSilent:{story:`<p>Rossi abrió la boca, pero no consiguió decir nada. Tenía la mirada fija en un punto de la mesa. La imagen de lo ocurrido con Nicholas seguía mezclándose con el recuerdo de la puerta y el cuerpo de Matthew.</p><p class="dialogue">—Rossi, necesito que me contestes.</p><p>La joven no respondió.</p><p class="dialogue">—No estás detenida por quedarte callada. Pero necesito entender qué pasó.</p><p>Vargas esperó. No obtuvo respuesta.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7RossiForced:{story:`<p>Rossi soltó una risa breve, amarga.</p><p class="dialogue">—Nicholas se sacó. Perdió el control y me pegó. No me escuchaba. Estaba obsesionado con entrar.</p><p>Vargas miró la marca de su rostro.</p><p class="dialogue">—¿Y por qué quería entrar?</p><p class="dialogue">—Por su hermano. Por una foto que decía que Matthew tenía. No sé qué esperaba encontrar.</p><p>Rossi respondió con un tono cortante. La relación entre ambos parecía haber quedado muy lejos de cualquier intención de protegerlo.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7RossiChoice:{story:`<p>Vargas volvió a mirar las imágenes de la entrada. Esta vez, Rossi tenía la posibilidad de explicar lo ocurrido o intentar acomodar su versión.</p>`,decision:"DECISIÓN — ¿QUÉ DECLARA ROSSI?",choices:[["A. Decir la verdad.","scene7Rossi","truth"],["B. Mentir.","scene7Rossi","lie"]]},
+scene7RossiTruth:{story:g=>`<p>Rossi decidió contar lo que había ocurrido.</p><p>${g.rossi_entro_casa?"Admitió que había entrado detrás de Nicholas y que ambos habían encontrado la escena dentro de la casa.":"Explicó que había permanecido afuera mientras Nicholas entraba."}</p><p>Vargas la escuchó sin interrumpirla. Su relato coincidía con los registros disponibles.</p><p class="muted">La sinceridad de Rossi mejora la confianza futura de Vargas.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7RossiLie:{story:g=>`<p>Rossi decidió mentir.</p><p>${g.rossi_entro_casa?"Aseguró que nunca había entrado en la casa y que se había quedado afuera todo el tiempo.":"Dijo que su casa quedaba cerca y que solo estaba pasando por la calle. Afirmó que vio a Nicholas salir de la casa y alejarse alterado."}</p><p>Vargas deslizó una imagen sobre la mesa.</p><p class="dialogue">—Las cámaras de la casa vecina enfocan la entrada. Tu versión no coincide con lo que registraron.</p><p>La agente no le creyó.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7RossiCover:{story:`<p>Rossi se acomodó en la silla. Su relación con Nicholas todavía pesaba más que cualquier otra cosa.</p><p class="dialogue">—Yo estaba pasando por ahí. Mi casa queda cerca. Vi a Nicholas salir de la casa y me asusté. No sabía qué había pasado.</p><p>Vargas la observó unos segundos.</p><p class="dialogue">—¿Eso es todo?</p><p class="dialogue">—Sí.</p><p>La agente sabía que la versión no coincidía con las cámaras de la vecina, que enfocaban la entrada. No le creyó.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7RossiEnd:{story:`<div class="end-note">DECLARACIÓN DE ROSSI REGISTRADA</div>`,continueLabel:"CONTINUAR"},
+
+scene7CarlStart:{story:`<p>Carl entró después. Seguía inquieto y no dejaba de mirar su teléfono.</p><p class="dialogue">—Carl, ¿por qué estabas yendo a la casa de Matthew?</p>`,continueLabel:"RESPONDER"},
+scene7CarlTruth:{story:`<p>Carl explicó que había recibido una alerta del sistema de cámaras que él mismo había instalado. Contó que una figura vestida de negro había entrado por la parte trasera de la propiedad y que se dirigía a la casa para avisarle a Matthew.</p><p>Vargas le pidió que describiera la grabación y dejó asentado que Carl podía tener información relevante sobre la presencia de una persona no identificada.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7CarlChoice:{story:`<p>Vargas esperó una explicación. Carl sabía que podía contar lo de las cámaras o esconderlo, aunque Thomas ya conocía la verdad.</p>`,decision:"DECISIÓN — ¿QUÉ LE DICE CARL A VARGAS?",choices:[["A. Contar la verdad sobre las cámaras.","scene7Carl","truth"],["B. Mentir y ocultar las grabaciones.","scene7Carl","lie"]]},
+scene7CarlLie:{story:`<p>Carl tragó saliva.</p><p class="dialogue">—Estábamos haciendo una corrida matutina con Thomas. Veníamos juntos y la policía nos confundió con fugitivos.</p><p>Vargas levantó la mirada.</p><p class="dialogue">—¿Una corrida matutina? Son más de las once de la noche.</p><p>Carl no respondió. La agente anotó la explicación sin ocultar su desconfianza.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7CarlEnd:{story:`<div class="end-note">DECLARACIÓN DE CARL REGISTRADA</div>`,continueLabel:"CONTINUAR"},
+
+scene7ThomasStart:{story:g=>`<p>Thomas entró después de Carl. Se lo veía más tímido y asustado. Se sentó en el borde de la silla y sostuvo el teléfono con ambas manos.</p><p class="dialogue">—Thomas, ¿qué estuviste haciendo y por qué ibas hacia la casa?</p><p>Thomas contó la verdad. Explicó que Matthew le había escrito para que fuera y mostró la conversación completa.</p><div class="phone"><div class="phone-label">WHATSAPP · MATTHEW</div><div class="phone-message">Necesito que vengas. Venite solo. Tengo que mostrarte algo antes de que sea tarde.</div><div class="phone-time">20:50 · Recibido</div></div><p>También explicó que se encontró con Carl en el camino y que ambos siguieron juntos hacia la casa.</p>${g.carl_interrogatorio==="MENTIRA"?`<p>Cuando Vargas mencionó la supuesta corrida matutina, Thomas negó con la cabeza.</p><p class="dialogue">—No. Carl y yo no estábamos corriendo a la mañana. Nos encontramos porque yo iba a la casa de Matthew. Él me dijo que había recibido una alerta de las cámaras.</p><p>Vargas anotó la contradicción.</p>`:`<p>Thomas mostró los mensajes y explicó el motivo de su llegada. No intentó ocultar nada.</p>`}`,continueLabel:"CONTINUAR"},
+
+scene7JohnnyStart:{story:g=>`<p>Jhonny fue el siguiente. Llevaba ropa completamente negra. Sin la máscara, el conjunto todavía parecía parte de un disfraz, aunque la policía no tenía una prueba física que lo confirmara.</p>${g.carl_policia_camaras?`<p>Vargas abrió una imagen de la cámara y la giró hacia él.</p><p class="dialogue">—Vimos en las cámaras a un hombre vestido de negro con una máscara. ¿Eras vos?</p>`:`<p>Vargas lo observó de arriba abajo.</p><p class="dialogue">—Jhonny, ¿qué estabas haciendo en la casa de Matthew?</p>`}`,continueLabel:"RESPONDER"},
+scene7JohnnyChoice:{story:`<p>Jhonny miró a Vargas y después bajó los ojos. Podía admitir la broma o intentar ocultar por qué había llegado vestido de esa manera.</p>`,decision:"DECISIÓN — ¿QUÉ DECLARA JHONNY?",choices:[["A. Decir la verdad.","scene7Johnny","truth"],["B. Mentir.","scene7Johnny","lie"]]},
+scene7JohnnyTruth:{story:g=>`<p>Jhonny se pasó una mano por la cara.</p><p class="dialogue">—Sí. Era yo. Quería asustar a Matthew. Era un chiste que iba a hacer con mis amigos.</p><p class="dialogue">—¿Y dónde están tus amigos?</p><p class="dialogue">—Se fueron.</p><p class="dialogue">—Convenientemente se te fueron.</p><p>Jhonny se agarró la cabeza. Intentó explicar que no sabía que algo así podía ocurrir, pero la voz se le quebró. Empezó a llorar, angustiado por no saber dónde estaban sus amigos ni cómo explicar lo que había pasado.</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7JohnnyLie:{story:g=>`<p>Jhonny negó con la cabeza.</p><p class="dialogue">—No sé de quién me habla. Yo estaba de paso con Kally. Escuchamos gritos y entramos por la ventana trasera para ver qué había pasado.</p><p>Vargas lo observó con atención. ${g.carl_policia_camaras?"La imagen de la cámara seguía sobre la mesa; su negativa no parecía convencerla.":"La explicación quedaba pendiente de contrastarse con lo que Kally declarara."}</p>`,continueLabel:"FINALIZAR INTERROGATORIO"},
+scene7JohnnyEnd:{story:`<div class="end-note">DECLARACIÓN DE JHONNY REGISTRADA</div>`,continueLabel:"CONTINUAR"},
+
+scene7KallyStart:{story:g=>`<p>Kally entró despacio. Tenía la mirada fija, perdida. Parecía costarle ordenar las palabras.</p><p class="dialogue">—Kally, ¿qué viste?</p><p class="dialogue">—No lo sé... Yo llegué con un amigo... Entramos y... y vi a Matthew caer. No sabía qué hacer.</p><p>Vargas esperó a que pudiera respirar.</p><p>${g.sophia_broke_window?"Kally describió que había una ventana rota y que rodeó la casa para entrar por otra abertura.":"Kally explicó por dónde había entrado y que no había visto señales claras de lo que estaba ocurriendo hasta que estuvo dentro."}</p><p class="dialogue">—¿Y quién era el chico que estaba con vos?</p>`,decision:"DECISIÓN — ¿KALLY IDENTIFICA A JHONNY?",choices:[["A. Decir la verdad: era Jhonny.","scene7Kally","truth"],["B. Mentir: era un amigo cuyo nombre no recuerda.","scene7Kally","lie"]]},
+scene7KallyTruth:{story:`<p>Kally tragó saliva.</p><p class="dialogue">—Era Jhonny.</p><p>La respuesta salió casi en un susurro. Vargas anotó el nombre y le pidió que explicara por qué él estaba vestido de negro y qué había hecho antes de entrar.</p>`,continueLabel:"CONTINUAR"},
+scene7KallyLie:{story:g=>`<p>Kally bajó la mirada.</p><p class="dialogue">—Era un amigo que se fue... No sé bien su nombre. Lo conozco de una vez.</p><p>Vargas no pareció convencida.</p><p class="dialogue">—¿No sabés su nombre, pero entró con vos a una casa donde acababa de ocurrir una muerte?</p><p>Kally empezó a tartamudear. ${g.jhonny_interrogatorio==="MENTIRA"?"La versión también chocaba con lo que Jhonny había declarado sobre haber llegado con ella.":"La declaración de Jhonny no coincidía con la de Kally; Vargas dejó asentada la contradicción y la desconfianza."}</p>`,continueLabel:"CONTINUAR"},
+scene7KallyEnd:{story:`<div class="end-note">DECLARACIÓN DE KALLY REGISTRADA</div>`,continueLabel:"CONTINUAR"},
+
+scene7NicholasStart:{story:`<p>Finalmente, Vargas pidió que trajeran a Nicholas. El joven entró con los hombros tensos y la mandíbula apretada.</p><p class="dialogue">—Nicholas, contame por qué fuiste a la casa de Matthew.</p><p>Nicholas explicó que había recibido información sobre una fotografía de Benjamin en la mochila de Matthew. Dijo que creyó que su hermano podía estar dentro de la casa, posiblemente en la planta alta, y que por eso intentó entrar.</p><p>Vargas revisó el inventario del peritaje.</p><p class="dialogue">—No encontramos ninguna fotografía de tu hermano.</p><p>Nicholas la miró, incrédulo.</p><p class="dialogue">—¡Estaba ahí! ¡Me dijeron que la habían visto!</p><p class="dialogue">—No tenemos esa prueba. Tampoco podemos establecer con claridad si entraste antes o después de la llamada de emergencia.</p><p>Nicholas comenzó a perder la paciencia.</p><p class="dialogue">—¡Porque nadie me está escuchando! ¡Yo fui a buscar a mi hermano!</p><p>Los oficiales se acercaron al advertir su reacción. Vargas hizo una seña para que lo apartaran.</p>`,continueLabel:"CONTINUAR"},
+scene7NicholasEnd:{story:`<p>Nicholas siguió protestando mientras los agentes lo detenían. Su relato no había conseguido despejar las dudas y su reacción terminó de convencer a los oficiales de que debían retenerlo.</p><p>Vargas cerró la carpeta. En la primera página escribió un nombre.</p><div class="end-note">TENEMOS EL POSIBLE CULPABLE.<br><br>NICHOLAS THOMPSON, 18 AÑOS.</div>`,continueLabel:"VER REGISTRO DEL PRÓLOGO"},
+scene7Summary:{story:g=>construirResumenPrologo(g),ending:true}
+};
+Object.assign(scenes,escena7);
+
+
+/* QTE */
+
+const qteConfigs={
+qteDoor:{title:"QTE — LA PUERTA",question:"Hay dos llaves. ¿Cuál utiliza Sophia?",options:["Llave de la izquierda","Llave de la derecha"],correct:1,success:"doorEscape",failure:"doorDelay"},
+qteMetal:{title:"QTE — LA VENTANA",question:"El cierre está trabado. ¿Cómo intenta liberarlo?",options:["Hacer palanca con el objeto metálico","Tirar del marco con fuerza"],correct:0,success:"windowEscape",failure:"windowMetalDelay"},
+qteBrick:{title:"QTE — EL VIDRIO",question:"Sophia tiene que elegir dónde golpear.",options:["Parte superior","Parte central","Parte inferior"],correct:1,success:"windowEscape",failure:"windowBrickDelay"},
+qteChair:{title:"QTE — LA SILLA",question:"Sophia necesita alcanzar la ventana rápidamente.",options:["Colocar la silla firme junto a la pared","Apoyarla en diagonal para ganar altura"],correct:0,success:"upstairsChairSuccess",failure:"upstairsChairFail"},
+qteWindow:{title:"QTE — LA VENTANA",question:"Sophia tiene que salir hacia el techo.",options:["Intentar abrirla desde el borde inferior","Destrabar primero el marco y empujar"],correct:1,success:"upstairsWindowSuccess",failure:"upstairsWindowFail"},
+qteRoof:{title:"QTE — EL TECHO",question:"Sophia debe avanzar por el borde angosto.",options:["Avanzar lentamente, manteniendo el equilibrio","Apurarse para alejarse de la ventana"],correct:0,success:"upstairsRoofSuccess",failure:"upstairsRoofFail"},
+qteGarden:{title:"QTE — EL DESCENSO",question:"Sophia necesita llegar al jardín.",options:["Bajar directamente desde el borde","Buscar un punto más bajo para descender"],correct:1,success:"upstairsGardenSuccess",failure:"upstairsGardenFail"}
+};
+
+/* TRANSICIONES */
+
+const transitions={
+insist:"brother",
+noInsist:"brother",
+accept:"message",
+hesitate:"message",
+refuse:"message",
+message:"exit",
+exit:"sophiaStart",
+sophiaStart:"sophiaArrival",
+sophiaArrival:"sophiaReply1",
+sophiaReply1A:"sophiaFolders",
+sophiaReply1B:"sophiaFolders",
+sophiaReply1C:"sophiaFolders",
+sophiaFolders:"sophiaReply2",
+sophiaReply2A:"sophiaCrisis",
+sophiaReply2B:"sophiaCrisis",
+sophiaReply2C:"sophiaCrisis",
+
+sophiaDoor:"qteDoor",
+doorDelay:"qteDoor",
+windowMetalDelay:"qteMetal",
+windowBrickDelay:"qteBrick",
+sophiaUpstairs:"qteChair",
+upstairsChairSuccess:"qteWindow",
+upstairsChairFail:"qteWindow",
+upstairsWindowSuccess:"qteRoof",
+upstairsWindowFail:"qteRoof",
+upstairsRoofSuccess:"qteGarden",
+upstairsRoofFail:"qteGarden",
+upstairsGardenSuccess:"upstairsEscape",
+upstairsGardenFail:"upstairsEscape",
+
+doorEscape:"johnnyStart",
+windowEscape:"johnnyStart",
+upstairsEscape:"johnnyStart",
+johnnyStart:"johnnyFriends",
+johnnyTease:"johnnyArrival",
+johnnyCalm:"johnnyArrival",
+johnnyArrival:"johnnyWait",
+johnnyWait:"johnnyMeet",
+johnnyWindowEffect:"johnnyEnd",
+johnnyEnd:"rossiArrival",
+rossiKnockNoise:"rossiConversation",
+rossiAngry:"rossiDoor",
+rossiNormal:"rossiDoor",
+rossiDoorAlone:"rossiEntryChoice",
+rossiHit:"rossiEntryChoice",
+rossiHelpDoor:"scene5Start",
+rossiEnter:"scene5Start",
+rossiOutside:"scene5Start",
+scene5Start:"scene5Threshold",
+scene5Inside:"scene5Aftermath",
+scene5Aftermath:"scene5Call",
+scene5Call:"scene5End",
+scene5End:"scene6Start",
+scene6Start:"scene6Thomas",
+scene6Tell:"scene6Police",
+scene6Hide:"scene6Police",
+scene6Police:"scene6End",
+scene6End:"scene7SophiaStart",
+scene7SophiaStart:"scene7SophiaQuestion",
+scene7SophiaTruth:"scene7SophiaClose",
+scene7SophiaLie:"scene7SophiaClose",
+scene7SophiaClose:"scene7SophiaEnd",
+scene7RossiSilent:"scene7RossiEnd",
+scene7RossiForced:"scene7RossiEnd",
+scene7RossiTruth:"scene7RossiEnd",
+scene7RossiLie:"scene7RossiEnd",
+scene7RossiCover:"scene7RossiEnd",
+scene7CarlTruth:"scene7CarlEnd",
+scene7CarlLie:"scene7CarlEnd",
+scene7ThomasStart:"scene7JohnnyStart",
+scene7JohnnyTruth:"scene7JohnnyEnd",
+scene7JohnnyLie:"scene7JohnnyEnd",
+scene7KallyTruth:"scene7KallyEnd",
+scene7KallyLie:"scene7KallyEnd",
+scene7KallyEnd:"scene7NicholasStart",
+scene7NicholasStart:"scene7NicholasEnd",
+scene7NicholasEnd:"scene7Summary"
+};
+
+/* GUARDADO */
+
+function saveGame(){
+try{localStorage.setItem(SAVE_KEY,JSON.stringify(game))}
+catch(error){console.error("No se pudo guardar la partida.",error)}
+updateMenuButtons();
+}
+
+function loadGame(){
+const saved=localStorage.getItem(SAVE_KEY);
+if(!saved)return false;
+try{
+const loaded=JSON.parse(saved);
+const validPhase=scenes[loaded.phase]||qteConfigs[loaded.phase];
+if(!loaded.phase||!validPhase){
+game={...initialGame(),...loaded};
+game.phase="outfit";
+saveGame();
+return true;
+}
+game={...initialGame(),...loaded};
+if(loaded.butterfly_effect_seen)game.butterfly_glass_seen=true;
+return true;
+}catch(error){
+localStorage.removeItem(SAVE_KEY);
+return false;
+}
+}
+
+/* MENÚ */
+
+function updateMenuButtons(){
+const hasSave=!!localStorage.getItem(SAVE_KEY);
+document.getElementById("startButton").style.display=hasSave?"none":"block";
+document.getElementById("continueButton").style.display=hasSave?"block":"none";
+document.getElementById("newGameButton").style.display=hasSave?"block":"none";
+}
+
+/* MENÚ */
+
+function showAbout(){
+document.getElementById("home").style.display="none";
+document.getElementById("about").style.display="block";
+updateMenuButtons();
+}
+function goBack(){
+document.getElementById("about").style.display="none";
+document.getElementById("home").style.display="block";
+}
+function showGame(){
+document.getElementById("home").style.display="none";
+document.getElementById("about").style.display="none";
+document.getElementById("game").style.display="block";
+document.getElementById("top").style.display="none";
+document.getElementById("footer").style.display="none";
+renderStep();
+window.scrollTo(0,0);
+}
+function startNewGame(){
+      stopQteTimer();
+game=initialGame();
+saveGame();
+showGame();
+}
+function confirmNewGame(){
+if(confirm("¿Querés empezar una partida nueva? Se perderá el progreso guardado.")){
+localStorage.removeItem(SAVE_KEY);
+startNewGame();
+}
+}
+function continueGame(){
+if(loadGame())showGame();
+else startNewGame();
+}
+function returnToMenu(){
+stopQteTimer();
+closeCharacters();
+document.getElementById("game").style.display="none";
+document.getElementById("top").style.display="block";
+document.getElementById("footer").style.display="block";
+document.getElementById("about").style.display="block";
+updateMenuButtons();
+window.scrollTo(0,0);
+}
+
+/* PERSONAJES */
+
+function openCharacters(){
+stopQteTimer();
+document.getElementById("charactersModal").style.display="block";
+}
+function closeCharacters(){
+document.getElementById("charactersModal").style.display="none";
+if(document.getElementById("game").style.display==="block"&&qteConfigs[game.phase])startQteTimer();
+}
+/* TRANSICIÓN NORMAL */
+
+function showButterflyTransition(callback){
+const overlay=document.getElementById("butterflyTransition");
+const butterfly=overlay.querySelector(".butterfly");
+clearTimeout(butterflyTimeout);
+decisionLocked=true;
+butterfly.style.animation="none";
+void butterfly.offsetWidth;
+butterfly.style.animation="butterflyFlight 1.05s ease-in-out forwards";
+overlay.classList.add("active");
+butterflyTimeout=setTimeout(()=>{
+overlay.classList.remove("active");
+decisionLocked=false;
+callback();
+},1100);
+}
+
+/* EFECTO ESPECIAL DE LAS MARIPOSAS */
+
+function showSpecialButterfly(kind,callback){
+const overlay=document.getElementById("butterflyEffect");
+   const phrase=overlay.querySelector("p");
+if(kind==="hit"){
+phrase.innerHTML="EFECTO MARIPOSA<br>UN GOLPE CAMBIÓ LO QUE OCURRIRÁ DESPUÉS.";
+}else if(kind==="scene5"){
+phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN EN LA CASA TE HA ALCANZADO.";
+}else{
+phrase.innerHTML="EFECTO MARIPOSA<br>UNA DECISIÓN TOMADA EN OTRA CASA<br>ACABA DE ALCANZAR ESTA NOCHE.";
+}
+decisionLocked=true;
+overlay.classList.add("active");
+clearTimeout(specialButterflyTimeout);
+specialButterflyTimeout=setTimeout(()=>{
+overlay.classList.remove("active");
+decisionLocked=false;
+if(kind==="hit")game.butterfly_hit_seen=true;
+else if(kind==="scene5")game.butterfly_scene5_seen=true;
+else{
+game.butterfly_glass_seen=true;
+game.butterfly_effect_seen=true;
+}
+saveGame();
+callback();
+},3000);
+}
+
+/* EFECTO MARIPOSA TRAS LA RESPUESTA A LA PREGUNTA CLAVE */
+function showInterrogatoryButterfly(character,callback){
+ const overlay=document.getElementById("butterflyEffect");
+ const phrase=overlay.querySelector("p");
+ phrase.innerHTML=`EFECTO MARIPOSA<br>LA DECLARACIÓN DE ${character} CAMBIARÁ LO QUE VIENE DESPUÉS.`;
+ decisionLocked=true;
+ overlay.classList.add("active");
+ clearTimeout(specialButterflyTimeout);
+ specialButterflyTimeout=setTimeout(()=>{
+  overlay.classList.remove("active");
+  decisionLocked=false;
+  if(character==="SOPHIA")game.interrogatorios_completados.sophia=true;
+  if(character==="ROSSI")game.interrogatorios_completados.rossi=true;
+  if(character==="CARL")game.interrogatorios_completados.carl=true;
+  if(character==="JHONNY")game.interrogatorios_completados.jhonny=true;
+  saveGame();
+  callback();
+ },3000);
+}
+
+/* RENDERIZADO */
+
+function renderStep(){
+stopQteTimer();
+if(qteConfigs[game.phase]){
+renderQTE();
+return;
+}
+const current=scenes[game.phase];
+if(!current)return;
+
+const story=document.getElementById("story");
+const choices=document.getElementById("choices");
+const next=document.getElementById("nextButton");
+const label=document.getElementById("sceneLabel");
+
+if(game.phase.startsWith("scene7")){
+label.textContent=game.phase==="scene7Summary"?"FIN DEL PRÓLOGO":"PRÓLOGO · ESCENA 7";
+}else if(["scene6Start","scene6Thomas","scene6Tell","scene6Hide","scene6Police","scene6End"].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 6";
+}else if(["scene5Start","scene5Threshold","scene5Inside","scene5Aftermath","scene5Call","scene5End"].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 5";
+}else if([
+"rossiArrival","rossiKnockNoise","rossiConversation","rossiAngry","rossiNormal",
+"rossiDoor","rossiHelpDoor","rossiHit","rossiDoorAlone","rossiEntryChoice",
+"rossiEnter","rossiOutside"
+].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 4";
+}else if([
+"johnnyStart","johnnyFriends","johnnyTease","johnnyCalm",
+"johnnyArrival","johnnyWait","johnnyMeet","johnnyWindowEffect","johnnyEnd"
+].includes(game.phase)){
+label.textContent="PRÓLOGO · ESCENA 3";
+}else if(game.phase.startsWith("sophia")||game.phase.includes("Escape")||game.phase.startsWith("door")||game.phase.startsWith("window")||game.phase.startsWith("upstairs")){
+label.textContent="PRÓLOGO · ESCENA 2";
+}else{
+label.textContent="PRÓLOGO · ESCENA 1";
+}
+
+story.innerHTML=typeof current.story==="function"?current.story(game):(current.story||"");
+choices.innerHTML="";
+next.style.display="none";
+
+if(current.phone){
+story.innerHTML+=`
+<div class="phone">
+<div class="phone-label">ROSSI → KALLY</div>
+<div class="phone-message">Voy para la casa de Matthew con Nicholas. Después te cuento.</div>
+<div class="phone-time">20:33 · Enviado</div>
+</div>`;
+}
+
+if(current.decision){
+const heading=document.createElement("div");
+heading.className="decision-title";
+heading.textContent=current.decision;
+choices.appendChild(heading);
+}
+
+if(current.choices){
+current.choices.forEach(choice=>{
+const button=document.createElement("button");
+button.className="choice";
+button.textContent=choice[0];
+if(choice[3]){
+const description=document.createElement("small");
+description.textContent=choice[3];
+button.appendChild(description);
+}
+button.onclick=()=>choose(choice[1],choice[2]);
+choices.appendChild(button);
+});
+}
+
+if(current.ending)return;
+if(!current.choices||current.choices.length===0){
+next.style.display="block";
+next.textContent=current.continueLabel||"CONTINUAR";
+}
+}
+
+/* DECISIONES */
+
+function choose(type,value){
+if(decisionLocked)return;
+
+if(type==="ropa"){
+game.ropa_rossi=value;
+game.phase="call";
+}
+else if(type==="insistir"){
+game.rossi_insistio=value;
+if(value){
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-1);
+game.phase="insist";
+}else game.phase="noInsist";
+}
+else if(type==="decision3"){
+game.decision3=value;
+game.rossi_acompana=true;
+if(value==="A")game.phase="accept";
+else if(value==="B")game.phase="hesitate";
+else if(value==="C"){
+game.rossi_rechazo=true;
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-2);
+game.phase="refuse";
+}
+}
+else if(type==="sophiaTalk1"){
+game.sophia_dialogue1=value;
+game.phase="sophiaReply1"+value;
+}
+else if(type==="sophiaTalk2"){
+game.sophia_dialogue2=value;
+game.phase="sophiaReply2"+value;
+}
+else if(type==="escape"){
+game.sophia_escape=value;
+game.sophia_saw_photos=true;
+if(value==="door")game.phase="sophiaDoor";
+else if(value==="window")game.phase="sophiaWindow";
+else if(value==="upstairs"){
+game.sophia_heard_voice=true;
+game.sophia_window_opened=true;
+addVargasSuspicion(1);
+game.phase="sophiaUpstairs";
+}
+}
+else if(type==="windowMethod"){
+game.sophia_window_method=value;
+game.sophia_broke_window=false;
+game.phase=value==="metal"?"qteMetal":"qteBrick";
+}
+else if(type==="johnnyDecision"){
+game.johnny_decision=value;
+game.johnny_friends_fled=value==="burlarse";
+game.phase=value==="burlarse"?"johnnyTease":"johnnyCalm";
+}
+else if(type==="rossiArrivalCall"){
+   game.rossi_grito=value;
+game.phase=value?"rossiKnockNoise":"rossiConversation";
+}
+else if(type==="rossiNicholasReply"){
+game.rossi_respuesta_nicholas=value;
+if(value==="angry"){
+const loss=game.relacion_rossi_nicholas<=2?2:1;
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-loss);
+game.phase="rossiAngry";
+}else{
+game.phase="rossiNormal";
+}
+}
+else if(type==="rossiDoorChoice"){
+game.benjamin_escapo_ventana_superior=true;
+if(value==="help"){
+game.rossi_ayudo_puerta=true;
+game.rossi_insistio_puerta=false;
+game.rossi_entro_casa=true;
+game.rossi_se_quedo_afuera=false;
+game.rossi_interrogatorio_verdad_forzada=true;
+game.rossi_interrogatorio_mentira_creida=false;
+game.phase="rossiHelpDoor";
+}else{
+game.rossi_insistio_puerta=true;
+game.rossi_ayudo_puerta=false;
+game.relacion_rossi_nicholas=Math.max(1,game.relacion_rossi_nicholas-1);
+game.rossi_golpe=game.relacion_rossi_nicholas<=2;
+game.phase=game.rossi_golpe?"rossiHit":"rossiDoorAlone";
+}
+}
+else if(type==="jhonnyEntry"){
+game.jhonny_entrada_decision=value;
+if(value==="SI_TRANQUILO"){
+game.relacion_jhonny+=1;
+game.phase="scene5Inside";
+}else if(value==="DESAFIO"){
+game.relacion_jhonny+=3;
+game.phase="scene5Inside";
+}else{
+game.phase="scene5Aftermath";
+}
+}
+else if(type==="carlCameras"){
+game.carl_conto_camaras_thomas=!!value;
+game.phase=value?"scene6Tell":"scene6Hide";
+}
+else if(type==="scene7Sophia"){
+game.sophia_interrogatorio=value==="truth"?"VERDAD":"MENTIRA";
+if(value==="lie")addVargasSuspicion(1);
+game.phase=value==="truth"?"scene7SophiaTruth":"scene7SophiaLie";
+}
+else if(type==="scene7Rossi"){
+game.rossi_interrogatorio=value==="truth"?"VERDAD":"MENTIRA";
+if(value==="truth")game.rossi_interrogatorio_confianza_vargas=true;
+game.phase=value==="truth"?"scene7RossiTruth":"scene7RossiLie";
+}
+else if(type==="scene7Carl"){
+game.carl_interrogatorio=value==="truth"?"VERDAD":"MENTIRA";
+game.carl_policia_camaras=value==="truth";
+game.phase=value==="truth"?"scene7CarlTruth":"scene7CarlLie";
+}
+else if(type==="scene7Johnny"){
+game.jhonny_interrogatorio=value==="truth"?"VERDAD":"MENTIRA";
+game.phase=value==="truth"?"scene7JohnnyTruth":"scene7JohnnyLie";
+}
+else if(type==="scene7Kally"){
+game.kally_culpo_jhonny=value==="truth";
+game.phase=value==="truth"?"scene7KallyTruth":"scene7KallyLie";
+}
+else if(type==="rossiEntry"){
+if(value==="enter"){
+game.rossi_entro_casa=true;
+game.rossi_se_quedo_afuera=false;
+game.rossi_interrogatorio_verdad_forzada=true;
+game.rossi_interrogatorio_mentira_creida=false;
+game.phase="rossiEnter";
+}else{
+game.rossi_entro_casa=false;
+game.rossi_se_quedo_afuera=true;
+game.rossi_interrogatorio_verdad_forzada=false;
+game.rossi_interrogatorio_mentira_creida=!game.rossi_golpe;
+game.phase="rossiOutside";
+}
+}
+
+saveGame();
+showButterflyTransition(()=>{
+if(game.phase==="rossiHit"&&!game.butterfly_hit_seen){
+showSpecialButterfly("hit",()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+return;
+}
+renderStep();
+window.scrollTo(0,0);
+});
+}
+
+/* QTE */
+
+function stopQteTimer(){
+if(qteInterval){clearInterval(qteInterval);qteInterval=null}
+if(qteTimeout){clearTimeout(qteTimeout);qteTimeout=null}
+}
+
+function renderQTE(){
+stopQteTimer();
+const config=qteConfigs[game.phase];
+const story=document.getElementById("story");
+const choices=document.getElementById("choices");
+const next=document.getElementById("nextButton");
+next.style.display="none";
+choices.innerHTML="";
+story.innerHTML=`
+<p class="muted">La situación requiere una respuesta inmediata.</p>
+<p>${config.question}</p>
+<div class="qte-timer" id="qteTimer">10 SEGUNDOS</div>
+<div class="qte-bar"><div class="qte-progress" id="qteProgress"></div></div>`;
+const heading=document.createElement("div");
+heading.className="decision-title";
+heading.textContent=config.title;
+choices.appendChild(heading);
+config.options.forEach((option,index)=>{
+const button=document.createElement("button");
+button.className="choice";
+button.textContent=option;
+button.onclick=()=>resolveQTE(index);
+choices.appendChild(button);
+});
+qteTimeout=setTimeout(startQteTimer,250);
+}
+
+function startQteTimer(){
+stopQteTimer();
+let remaining=10;
+const timer=document.getElementById("qteTimer");
+const progress=document.getElementById("qteProgress");
+if(!timer||!progress)return;
+timer.textContent=remaining+" SEGUNDOS";
+progress.style.width="100%";
+qteInterval=setInterval(()=>{
+remaining-=.1;
+if(remaining<0)remaining=0;
+timer.textContent=Math.ceil(remaining)+" SEGUNDOS";
+progress.style.width=(remaining/10*100)+"%";
+if(remaining<=0)resolveQTE(-1);
+},100);
+}
+
+function resolveQTE(selectedIndex){
+if(!qteConfigs[game.phase]||decisionLocked)return;
+const currentPhase=game.phase;
+const config=qteConfigs[currentPhase];
+stopQteTimer();
+
+/* El tiempo agotado o una respuesta incorrecta siempre cuentan como fallo. */
+const success=selectedIndex===config.correct;
+game.qte_last_success=success;
+game.qte_last_result=success?"success":"failure";
+
+/* La ventana solo queda registrada como rota si acierta el QTE del ladrillo. */
+if(currentPhase==="qteBrick"&&success&&game.sophia_window_method==="brick"){
+game.sophia_broke_window=true;
+}
+
+game.phase=success?config.success:config.failure;
+
+saveGame();
+showButterflyTransition(()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+}
+
+/* SOSPECHA OCULTA DE VARGAS */
+
+function addVargasSuspicion(amount){
+game.sospecha_vargas=Math.min(2,(game.sospecha_vargas||0)+amount);
+}
+function getVargasBelief(){
+if(game.sospecha_vargas>=2)return"disbelieves";
+if(game.sospecha_vargas===1)return"doubts";
+return"believes";
+}
+
+/* Resultado que utilizará el interrogatorio de Rossi cuando se incorpore. */
+function getRossiInterrogationState(){
+if(game.rossi_entro_casa===true){
+return{truthForced:true,lieBelieved:false,reason:"rossi_entered"};
+}
+if(game.rossi_se_quedo_afuera){
+return{truthForced:false,lieBelieved:!game.rossi_golpe,reason:game.rossi_golpe?"visible_injury":"stayed_outside"};
+}
+return{truthForced:false,lieBelieved:null,reason:"not_decided"};
+}
+
+/* AVANCE ENTRE ESCENAS */
+
+function nextStep(){
+if(decisionLocked)return;
+
+/* EFECTOS MARIPOSA EN LA PREGUNTA CLAVE, INMEDIATAMENTE DESPUÉS DE RESPONDER */
+const efectosPreguntaClave={
+ scene7SophiaTruth:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
+ scene7SophiaLie:{personaje:"SOPHIA",siguiente:"scene7SophiaClose",aplica:game.sophia_escape!=="door"},
+ scene7RossiTruth:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
+ scene7RossiLie:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
+ scene7RossiCover:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
+ scene7RossiForced:{personaje:"ROSSI",siguiente:"scene7RossiEnd",aplica:true},
+ scene7CarlTruth:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
+ scene7CarlLie:{personaje:"CARL",siguiente:"scene7CarlEnd",aplica:true},
+ scene7JohnnyTruth:{personaje:"JHONNY",siguiente:"scene7JohnnyEnd",aplica:true},
+ scene7JohnnyLie:{personaje:"JHONNY",siguiente:"scene7JohnnyEnd",aplica:true}
+};
+const efectoClave=efectosPreguntaClave[game.phase];
+if(efectoClave){
+ const yaVisto=game.interrogatorios_completados&&game.interrogatorios_completados[efectoClave.personaje.toLowerCase()];
+ if(efectoClave.aplica&&!yaVisto){
+  showInterrogatoryButterfly(efectoClave.personaje,()=>{game.phase=efectoClave.siguiente;saveGame();renderStep();window.scrollTo(0,0);});
+  return;
+ }
+ game.phase=efectoClave.siguiente;
+ saveGame();renderStep();window.scrollTo(0,0);return;
+}
+
+/* ENTRADAS CONDICIONALES DE LOS INTERROGATORIOS */
+if(game.phase==="scene7SophiaQuestion"){
+ if(game.sophia_escape==="door"){
+  game.sophia_interrogatorio="VERDAD_OBLIGATORIA";
+  game.phase="scene7SophiaTruth";
+ }else game.phase="scene7SophiaChoice";
+ saveGame();renderStep();window.scrollTo(0,0);return;
+}
+if(game.phase==="scene7RossiStart"){
+ if(game.rossi_entro_casa===true&&game.rossi_golpe===true){game.rossi_interrogatorio="SILENCIO";game.phase="scene7RossiSilent";}
+ else if(game.rossi_entro_casa!==true&&game.rossi_golpe===true){game.rossi_interrogatorio="VERDAD_FORZADA";game.phase="scene7RossiForced";}
+ else if(game.rossi_entro_casa===true){game.phase="scene7RossiChoice";}
+ else if(relacionRossiBuena(game)){game.rossi_interrogatorio="ENCUBRIMIENTO";game.phase="scene7RossiCover";}
+ else game.phase="scene7RossiChoice";
+ saveGame();renderStep();window.scrollTo(0,0);return;
+}
+if(game.phase==="scene7CarlStart"){
+ if(game.carl_conto_camaras_thomas===false){
+  game.carl_interrogatorio="VERDAD_OBLIGATORIA";
+  game.carl_policia_camaras=true;
+  game.phase="scene7CarlTruth";
+ }else game.phase="scene7CarlChoice";
+ saveGame();renderStep();window.scrollTo(0,0);return;
+}
+if(game.phase==="scene7JohnnyStart"){
+ game.phase="scene7JohnnyChoice";
+ saveGame();renderStep();window.scrollTo(0,0);return;
+}
+
+
+
+/* Al terminar el encuentro de Jhonny y Kally,
+   se comprueba si Sophia rompió el vidrio con el ladrillo. */
+if(game.phase==="scene5Call"&&
+["SI_TRANQUILO","DESAFIO"].includes(game.jhonny_entrada_decision)&&
+!game.butterfly_scene5_seen){
+showSpecialButterfly("scene5",()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+return;
+}
+
+if(game.phase==="johnnyMeet"){
+if(game.sophia_broke_window&&!game.butterfly_glass_seen){
+game.phase="johnnyWindowEffect";
+saveGame();
+showSpecialButterfly("glass",()=>{
+renderStep();
+window.scrollTo(0,0);
+});
+return;
+}
+game.phase="johnnyEnd";
+saveGame();
+renderStep();
+window.scrollTo(0,0);
+return;
+}
+
+const nextPhase=transitions[game.phase];
+if(!nextPhase)return;
+game.phase=nextPhase;
+saveGame();
+renderStep();
+window.scrollTo(0,0);
+}
+
+/* INICIO */
+
+updateMenuButtons();
+</script>
+</body>
+</html>
